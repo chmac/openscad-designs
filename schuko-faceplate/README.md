@@ -49,7 +49,7 @@ a derivative of a CC BY-SA design, include the attribution and license when you 
 
 ## License
 
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) – see `LICENSE`.
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) – see the root [LICENSE](../LICENSE).
 
 The original is licensed CC BY-SA by 3Dmatic. Adaptations must be shared under
 the same license (BY-SA 3.0 permits relicensing under later versions of the same

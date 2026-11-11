@@ -13,8 +13,10 @@ It has a hollow, ribbed plug that fits inside the pipe, and a nose that sits out
 Or from the command line:
 
 ```sh
-openscad -o stl/bar-end-cap.stl bar-end-cap.scad
+make
 ```
+
+This exports `stl/bar-end-cap.stl` (needs the openscad CLI).
 
 Rendering is slow because `$fn = 256`. That's deliberate.
 
@@ -31,4 +33,4 @@ Defaults are for a 28 mm OD / 21.9 mm ID pipe. Test-fit and adjust `plug_fit_int
 
 ## License
 
-See [LICENSE](LICENSE).
+See the root [LICENSE](../LICENSE).

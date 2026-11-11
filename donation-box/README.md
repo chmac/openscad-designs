@@ -34,4 +34,4 @@ To publish, run `make dist` and upload `dist/donation_box.scad`.
 
 ## License
 
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) – see `LICENSE`.
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) – see the root [LICENSE](../LICENSE).

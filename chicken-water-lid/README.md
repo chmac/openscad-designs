@@ -13,8 +13,10 @@ It has a flat top, a lip rising from the edge, and ribs on the same side as the 
 Or from the command line:
 
 ```sh
-openscad -o stl/chicken-water-lid.stl chicken-water-lid.scad
+make
 ```
+
+This exports `stl/chicken-water-lid.stl` (needs the openscad CLI).
 
 ## Parameters
 
