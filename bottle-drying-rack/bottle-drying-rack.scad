@@ -5,6 +5,13 @@
 // frame of two posts and a top rail. Flip the rack onto its back to print.
 // Printed that way, layers build from the back towards the front, so every
 // face that points backwards is kept at 45 degrees or steeper.
+// The cross bar is a separate part that stops the bottle tipping forward. It
+// curves round in front of the bottle and its ends plug into a honeycomb cell
+// on each side. It's modelled in place; for printing it's lowered onto the
+// bed as it is, with its bottom (the bar and the plugs' flat bottoms) flat.
+
+// --- Part ---
+part = "assembly";          // [rack, cross_bar, assembly] which part to show; assembly is the rack with the cross bar fitted
 
 // --- Overall ---
 inner_width = 80;           // mm, between the side walls
@@ -36,6 +43,14 @@ arm_gap = 20;               // mm, between the arms' tips in the middle
 arm_height = 33;            // mm, above the plate's top surface where they leave the side walls; they follow its slope
 arm_tip_height = 8;         // mm, height of the tip; the underside rises at 45 degrees from the plate to the tip
 arm_thickness = 0;          // mm, front to back at the tip; 0 brings the back and front faces to a point
+
+// --- Cross bar (separate part, curves forward round the bottle, its ends plug into the honeycomb) ---
+cross_bar_row = 4;          // which cell the ends plug into, counting from 0 up the column of whole cells just behind the front bar
+cross_bar_reach = 25;       // mm, from the front of the front bars to the inside face of the cross bar at its middle
+cross_bar_thickness = 5;    // mm, in plan, and of the legs along the outside of the side panels
+cross_bar_height = 10;      // mm, height of the bar; level with the bottom of the plugs
+plug_clearance = 0;         // mm, gap all round between a plug's wide end and its honeycomb cell; negative for a tighter fit
+plug_taper = 1;             // mm, how much smaller each side of a plug is at its inner end, so it wedges into the cell
 
 // --- Finish ---
 fillet_radius = 3;          // mm, rounds the inside corners where walls, frame and honeycomb meet
@@ -215,17 +230,23 @@ module front_bar_outline() {
 // Honeycomb filling the front bar's outline, its walls bar_size wide. Seen
 // from the side the cells are pointy at the front and back, with flat edges
 // along the top and bottom, so printed on the rack's back no edge is flat.
+column_pitch = hex_size * sqrt(3) / 2;
+honeycomb_hole_radius = (hex_size - bar_size) / sqrt(3);
+
+// One honeycomb hole in (y, z), pointy at the front and back, corners rounded.
+module honeycomb_cell() {
+  offset(r = fillet_radius) offset(delta = -fillet_radius)
+    circle(r = honeycomb_hole_radius, $fn = 6);
+}
+
 module honeycomb(x) {
-  hole_radius = (hex_size - bar_size) / sqrt(3);
-  column_pitch = hex_size * sqrt(3) / 2;
   translate([x - bar_size / 2, 0, 0])
     extrude_along_x(bar_size)
       difference() {
         front_bar_outline();
         for (col = [-1 : ceil(depth / column_pitch) + 1], row = [-1 : ceil(bar_top_z / hex_size) + 1])
           translate([col * column_pitch, (row + (col % 2) / 2) * hex_size])
-            offset(r = fillet_radius) offset(delta = -fillet_radius)
-              circle(r = hole_radius, $fn = 6);
+            honeycomb_cell();
       }
 }
 
@@ -426,12 +447,102 @@ module fillets() {
   translate([width, 0, 0]) mirror([1, 0, 0]) left_frame_fillets();
 }
 
-base();
-side_wall();
-translate([width - side_wall_thickness, 0, 0]) side_wall();
-back_wall();
-back_frame();
-bars();
-for (x = [side_wall_thickness / 2, width - side_wall_thickness / 2]) honeycomb(x);
-arms();
-fillets();
+module rack() {
+  base();
+  side_wall();
+  translate([width - side_wall_thickness, 0, 0]) side_wall();
+  back_wall();
+  back_frame();
+  bars();
+  for (x = [side_wall_thickness / 2, width - side_wall_thickness / 2]) honeycomb(x);
+  arms();
+  fillets();
+}
+
+// --- Cross bar ---
+
+// Front and back faces of the front bar at height z: straight up to the
+// bend, then following its quarter circle back.
+front_bar_bend_z = bar_top_z - bar_size / 2 - (depth - first_bar_y);
+function front_bar_front_y(z) =
+  z <= front_bar_bend_z ? first_bar_y - bar_size / 2
+    : depth - sqrt(pow(depth - first_bar_y + bar_size / 2, 2) - pow(z - front_bar_bend_z, 2));
+function front_bar_back_y(z) =
+  z <= front_bar_bend_z ? first_bar_y + bar_size / 2
+    : depth - sqrt(pow(depth - first_bar_y - bar_size / 2, 2) - pow(z - front_bar_bend_z, 2));
+
+// The cell each end plugs into: in the honeycomb's second column (the first
+// is cut off by the front bar), cross_bar_row cells up.
+plug_y = column_pitch;
+plug_z = (cross_bar_row + 0.5) * hex_size;
+cross_bar_bottom_z = plug_z - (hex_size - bar_size) / 2 + plug_clearance;
+// The left side panel's outer face; the legs run along the outside of the panels.
+panel_outer_x = side_wall_thickness / 2 - bar_size / 2;
+
+// The bar is half an ellipse, from one leg round to the other, starting level
+// with the front bar's front face.
+cross_bar_start_y = front_bar_front_y(cross_bar_bottom_z);
+cross_bar_rx = width / 2 - panel_outer_x + cross_bar_thickness / 2;
+cross_bar_ry = cross_bar_reach + cross_bar_thickness / 2;
+
+assert(cross_bar_reach > 0, "cross_bar_reach must be more than 0");
+assert(plug_taper >= 0 && plug_clearance + plug_taper < (hex_size - bar_size) / 4,
+       "plug_clearance plus plug_taper is too big: the plugs' inner ends would be tiny");
+assert(cross_bar_row >= 0
+         && front_bar_back_y(plug_z) < plug_y - honeycomb_hole_radius
+         && front_bar_back_y(plug_z + (hex_size - bar_size) / 2) < plug_y - honeycomb_hole_radius / 2,
+       "the front bar leans back into the cross bar's cell, so it isn't whole: lower cross_bar_row");
+
+// A plug in (y, z): its cell, less the clearance, and shrunk by a further
+// `shrink` on every side except the bottom, which stays put.
+module plug_2d(shrink = 0) {
+  translate([plug_y, plug_z - shrink]) offset(delta = -plug_clearance - shrink) honeycomb_cell();
+}
+
+// A leg seen from the side: the plug's hexagon, and the bar running forward
+// from it to the front bar, filleted where they meet.
+module leg_2d() {
+  offset(r = -fillet_radius) offset(r = fillet_radius)
+    union() {
+      plug_2d();
+      translate([cross_bar_start_y - overlap, cross_bar_bottom_z])
+        square([plug_y - cross_bar_start_y + overlap, cross_bar_height]);
+    }
+}
+
+// The left leg against the outside of the side panel, with its plug through
+// the panel, flush with the inside. The plug tapers towards its inner end,
+// so it wedges into the cell even if the cell isn't printed quite true. Its
+// bottom stays flat, so it still sits flat on the bed when printing.
+module left_leg() {
+  translate([panel_outer_x - cross_bar_thickness, 0, 0]) extrude_along_x(cross_bar_thickness) leg_2d();
+  hull() {
+    translate([panel_outer_x - overlap, 0, 0]) extrude_along_x(2 * overlap) plug_2d();
+    translate([panel_outer_x + bar_size - overlap, 0, 0]) extrude_along_x(overlap) plug_2d(plug_taper);
+  }
+}
+
+// The half ellipse in front, the same thickness all round.
+module cross_bar_arc() {
+  translate([0, 0, cross_bar_bottom_z])
+    linear_extrude(cross_bar_height)
+      intersection() {
+        translate([width / 2, cross_bar_start_y])
+          difference() {
+            offset(delta = cross_bar_thickness / 2) scale([cross_bar_rx, cross_bar_ry]) circle(r = 1);
+            offset(delta = -cross_bar_thickness / 2) scale([cross_bar_rx, cross_bar_ry]) circle(r = 1);
+          }
+        translate([-width, cross_bar_start_y - cross_bar_ry - cross_bar_thickness])
+          square([3 * width, cross_bar_ry + cross_bar_thickness]);
+      }
+}
+
+module cross_bar() {
+  cross_bar_arc();
+  left_leg();
+  translate([width, 0, 0]) mirror([1, 0, 0]) left_leg();
+}
+
+if (part == "rack" || part == "assembly") rack();
+if (part == "cross_bar") translate([0, 0, -cross_bar_bottom_z]) cross_bar();
+if (part == "assembly") color("orange") cross_bar();

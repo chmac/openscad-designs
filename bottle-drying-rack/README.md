@@ -41,15 +41,40 @@ so:
 - the arms' upper bars lean at 45 degrees and their lower bars at about 55
   degrees off vertical (borderline, but short); nothing bridges.
 
+## Cross bar
+
+A separate part that stops the bottle tipping forward. A bar curves round in
+front of the bottle in half an ellipse, then runs straight back along the
+outside of each side panel as a leg. Each leg ends in a hexagonal plug that
+pushes in through a honeycomb cell, about halfway up where the front bars
+start to lean back, flush with the inside, so the cell looks filled in.
+The plugs fill their cells, so the bar can't twist, slide or drop. Each plug
+tapers towards its inner end (except along its bottom), so it pushes into
+its cell and wedges wherever it fits, even if the cell hasn't printed
+cleanly; the legs' spring keeps it pushed in.
+
+To fit it, pull the legs apart, flexing the curve, until the plugs clear the
+side panels, line them up with the cells and let go: they spring in. Pull
+them apart again to take it out. If the plugs are too tight or loose in the
+cells, adjust `plug_clearance` or `plug_taper`.
+
+It prints the way it's modelled, standing up: the bottom of the bar and the
+flat bottoms of the plugs sit on the bed, and the plugs' lower faces lean out
+at 30 degrees off vertical, so it needs no supports. The `cross_bar` export is
+already lowered onto the bed.
+
 ## Usage
 
 Open `bottle-drying-rack.scad` in OpenSCAD, edit the parameters at the top, F5
-to preview, F6 to render. Or run `make` to export `stl/bottle-drying-rack.stl`.
+to preview, F6 to render. Set `part` to `rack`, `cross_bar`, or `assembly` to
+see the cross bar fitted. Or run `make` to export
+`stl/bottle-drying-rack_rack.stl` and `stl/bottle-drying-rack_cross_bar.stl`.
 
 ## Parameters
 
 | Parameter | Meaning |
 | --- | --- |
+| `part` | Which part to show or export: `rack`, `cross_bar`, or `assembly` (both, the cross bar fitted) |
 | `inner_width` | Space between the side walls, in mm |
 | `depth` | Front to back, including the back wall, in mm |
 | `foot_size` | Square section of the front and back feet, in mm |
@@ -69,4 +94,10 @@ to preview, F6 to render. Or run `make` to export `stl/bottle-drying-rack.stl`.
 | `arm_height` | Arms' height above the plate where they leave the side walls; the side walls' tops are flush with the arms' tops, in mm |
 | `arm_tip_height` | Height of each arm's tip; the underside rises at 45 degrees from the plate to the tip, in mm |
 | `arm_thickness` | Front to back at the tip; 0 brings the back and front faces to a point, in mm |
-| `fillet_radius` | Radius of the fillets in the inside corners: walls to plate, side walls to back wall, back frame posts to the back wall and top rail, and the honeycomb cells and the arms' bars, in mm |
+| `cross_bar_row` | Which honeycomb cell the cross bar's ends plug into, counting from 0 up the column of whole cells just behind the front bar |
+| `cross_bar_reach` | From the front of the front bars to the inside face of the cross bar at its middle, in mm |
+| `cross_bar_thickness` | Thickness of the cross bar in plan, and of its legs along the outside of the side panels, in mm |
+| `cross_bar_height` | Height of the cross bar, level with the bottom of the plugs, in mm |
+| `plug_clearance` | Gap all round between each plug's wide end and its honeycomb cell; negative for a tighter fit, in mm |
+| `plug_taper` | How much smaller each side of a plug is at its inner end than at the outside of the side panel, so it wedges into the cell, in mm |
+| `fillet_radius` | Radius of the fillets in the inside corners: walls to plate, side walls to back wall, back frame posts to the back wall and top rail, the honeycomb cells, the arms' bars, and where the cross bar's legs meet their plugs, in mm |
