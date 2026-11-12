@@ -1,16 +1,12 @@
 // Stackable egg dispenser: one lane, as long as fits diagonally on the print
 // bed. Eggs lie on their sides across the lane and roll forwards down the
-// sloping floor to a lip at the front. A low wall runs round the sides and
-// back. Three slim towers stand along each side wall, flaring inwards over
-// the lane at the top, and a flat bar across the top joins each pair of
-// towers. The low wall curves up into each tower, front and back, in a
-// fillet that meets the tower where its top starts to flare. In front of the
-// front tower, the wall is cut down to the lip's height and one smooth curve
-// takes it from there up into the tower. Each bar end sits in a pocket in the top of its tower, flush with
-// the top, so from outside it's hidden behind the tower. A pin stands in each pocket: the bar's holes press onto
-// the pins, and the part of each pin above the bar drops into a socket under
-// the matching tower of the unit above. Between the towers the sides are
-// open, so you can get at the eggs.
+// sloping floor to a lip at the front. The walls rise to the full height,
+// stepping inwards a little near the top in a gentle S-curve that ends
+// upright again, so the teeth along the top carry straight on from the
+// wall. A row of teeth with sloping sides
+// runs along the top of each side wall, and matching notches in the
+// underside of the floor take the teeth of the unit below, so a unit on top
+// holds the walls of the one under it in place. Any unit stacks on any other.
 // X runs across the width, Y from the front (y = 0) to the back
 // (y = length) and Z up. Seen from above, the back end is a semicircle and
 // the front corners are rounded: that lets the unit reach further into the
@@ -20,14 +16,13 @@
 // the walls all the way round, like a shallow dish: across the width that
 // keeps the eggs centred, round the back it follows the curve, and at the
 // front it slows the eggs before they reach the lip. The side walls are cut
-// down at the front so you can get your fingers round the front egg.
-// Printing: the base as modelled, flat bottom on the bed, turned 45 degrees
-// in the slicer to lie along the bed's diagonal. The bars print flat. Nothing
-// needs support: the fillets stand on the low wall, the towers' tops flare
-// inwards at tower_flare_angle, and the sockets open onto the bed.
-
-// --- Part ---
-part = "assembly";          // [base, bar, assembly] which part to show; assembly is a stack with the bars fitted
+// down to the lip's height at the front so you can get your fingers round
+// the front egg, then curve smoothly back up to the full height.
+// Printing: as modelled, flat bottom on the bed, turned 45 degrees in the
+// slicer to lie along the bed's diagonal. Nothing needs support: the walls'
+// S-curve is never shallower than wall_lean_angle, and the notches open onto
+// the bed with sloping sides and chamfered mouths. Both edges of the walls'
+// top are chamfered all the way round.
 
 // --- Eggs ---
 egg_length = 62;            // mm, longest egg to fit, tip to tip
@@ -43,32 +38,29 @@ headroom = 2;               // mm, between the top of an egg rolled up onto the 
 
 // --- Walls and floor ---
 wall_thickness = 2.4;       // mm
-side_wall_height = 20;      // mm, of the low wall round the sides and back, above the middle of the floor
+wall_lean = 5;              // mm, how far the walls step inwards near the top, in an S-curve that ends upright
+wall_lean_angle = 70;       // degrees from horizontal, the walls' slope at the steepest part of the S-curve; lower makes the curve shorter and sharper
+wall_top_straight = 3;      // mm, upright wall above the S-curve, under the teeth
 floor_thickness = 3;        // mm, at the front, where the floor is thinnest
 front_lip_height = 12;      // mm, above the floor; stops the front egg
-cutaway_length = 42;        // mm, from the front: the side walls are cut down to the lip's height this far back, then curve up into the front tower
-front_curve_length = 20;    // mm, front to back, of the curve from the cutaway up into the front tower; sets where the front tower stands
+cutaway_length = 42;        // mm, from the front: the side walls are cut down to the lip's height this far back
+front_curve_length = 20;    // mm, front to back, of the curve from the cutaway back up to the full height
 floor_slot_width = 15;      // mm, slot down the middle of the floor; 0 for none
 floor_slot_inset = 15;      // mm, from the inside of the front and back walls to the slot's ends
 floor_step = 0.2;           // mm, the floor's rise towards the walls is built in steps this high; about a layer height
 
-// --- Towers (three along each side wall: at the front and back of its straight part, and halfway between) ---
-tower_length = 12;          // mm, front to back
-tower_out = 0;              // mm, how far a tower sticks out from the outside of the wall; the wall's thickness plus this is the tower's. Raise it if the towers are too flexible
-tower_reach = 7;            // mm, how far a tower's top flares in over the lane from the inside of the wall
-tower_flare_angle = 60;     // degrees from horizontal, the slope of the flare's underside
-tower_band = 2;             // mm, height of the flare's straight inside face, below the bar's pocket
+// --- Teeth (along the top of each side wall; matching notches under the floor) ---
+tooth_base_length = 16;     // mm, front to back, at the tooth's base
+tooth_top_length = 8;       // mm, front to back, across the tooth's flat top
+tooth_height = 4;           // mm
+tooth_gap = 14;             // mm, flat wall top between teeth, at their bases
+tooth_end_margin = 5;       // mm, flat wall top before the first tooth and after the last
+tooth_clearance = 0.5;      // mm, gap all round between a tooth and its notch, so units seat easily
+notch_chamfer = 1.5;        // mm, 45 degree chamfer along both long sides of each notch's mouth, to guide the teeth in
 
-// --- Pins and bars (a pin in a pocket in each tower's top; a bar across each pair presses onto them) ---
-pin_diameter = 5;           // mm
-key_height = 3.5;           // mm, how far a pin sticks up above its bar, into the socket of the unit above, including the chamfer
-pin_chamfer = 1;            // mm, 45 degree chamfer round the pin's top, to guide it into its socket
-pin_clearance = 1;          // mm, added to the pin's diameter and to key_height for the socket, so it drops in loosely
-socket_chamfer = 1;         // mm, 45 degree chamfer round the socket's mouth, which takes out first-layer squish and guides the pin in
-bar_thickness = 4;          // mm, and the depth of the pockets in the towers' tops
-bar_width = 9;              // mm
-bar_clearance = 0.4;        // mm, added to bar_width for the pockets
-bar_hole_fit = -0.1;        // mm, added to pin_diameter for the bar's holes; negative for a press fit
+// --- Finish ---
+top_chamfer = 0.6;          // mm, chamfers both edges of the walls' top all the way round: along the teeth, down the front curve and round the front lip
+chamfer_step = 0.2;         // mm, the top chamfer is built in steps this size; about a layer height
 
 // --- Printer ---
 bed_size = 256;             // mm, square bed (Bambu Lab X2D: 256 x 256 x 260)
@@ -76,7 +68,7 @@ bed_height = 260;           // mm
 bed_margin = 3;             // mm, kept clear round the part on the bed
 
 // --- Preview ---
-preview_stack = 1;          // units shown stacked in the assembly, to check the fit
+preview_stack = 1;          // units shown stacked, to check the fit; keep at 1 for the STL
 show_eggs = false;          // draw ghost eggs in the F5 preview, to check the fit; never exported
 
 // ============================================================
@@ -97,12 +89,10 @@ slope = tan(slope_angle);   // rise per mm towards the back
 // rounded end of width w with corner radius r reaches w / 2 - (2 - sqrt(2)) r
 // further into its corner than the point where the bed's diagonal would
 // leave off, so the unit can be the diagonal less that much at each end.
-// The towers stick out further, but they and their flared feet stay on the
-// straight part of the sides, which is far enough from the ends to clear the
-// bed's edges.
 function corner_reach(r) = width / 2 - (2 - sqrt(2)) * r;
 max_length = (bed_size - 2 * bed_margin) * sqrt(2) - corner_reach(back_radius) - corner_reach(front_corner_radius);
 unit_length = length > 0 ? length : floor(max_length);
+back_curve_y = unit_length - back_radius;
 
 // Height of the floor along its middle, ignoring its rise towards the walls.
 // It rises towards the walls over cross_reach, half the lane's width, by
@@ -114,10 +104,25 @@ floor_steps = max(1, ceil(cross_rise / floor_step));
 lip_top = floor_top(0) + front_lip_height;
 
 // Units stack this far apart: room to roll the front egg up onto the lip.
-// The towers run to the full height; the bars sit in pockets in their tops,
-// a bar's thickness deep, so the bars' undersides are at bar_bottom.
 height = lip_top + egg_diameter + headroom;
-bar_bottom = height - bar_thickness;
+
+// The walls' S-curve: two arcs of radius lean_r, the first turning inwards
+// from upright by lean_turn, the second turning back to upright, wall_lean
+// in from where it started. It runs from lean_start_z to lean_end_z, and the
+// wall is upright again above that, to the top.
+lean_turn = 90 - wall_lean_angle;
+lean_r = wall_lean / (2 * (1 - cos(lean_turn)));
+lean_height = 2 * lean_r * sin(lean_turn);
+lean_end_z = height - wall_top_straight;
+lean_start_z = lean_end_z - lean_height;
+// How far in the outside of the wall is at height z.
+function wall_x(z) =
+  z <= lean_start_z ? 0
+  : z <= lean_start_z + lean_height / 2 ? lean_r - sqrt(pow(lean_r, 2) - pow(z - lean_start_z, 2))
+  : z <= lean_end_z ? wall_lean - lean_r + sqrt(pow(lean_r, 2) - pow(lean_end_z - z, 2))
+  : wall_lean;
+// The teeth stand on the wall's top, carrying on from it.
+tooth_x = wall_lean + wall_thickness / 2;   // on the left; mirrored on the right
 
 // How far an egg's centre has to stay from the inside of an end wall whose
 // corners are rounded to radius r: its oval outline (seen from above) has to
@@ -131,77 +136,53 @@ front_egg_y = wall_thickness + end_offset(front_corner_radius);
 last_egg_y = unit_length - wall_thickness - end_offset(back_radius);
 eggs = floor((last_egg_y - front_egg_y) / egg_diameter) + 1;
 
-// Each tower's top starts to flare in at flare_z. The low wall's top curves up
-// into the tower in a quarter-circle fillet that meets it there, so the
-// fillet's radius is the height from the wall's top to flare_z, measured at
-// the tower's face.
-flare_z = bar_bottom - tower_band - tower_reach * tan(tower_flare_angle);
-function wall_top(y) = floor_top(y) + side_wall_height;
-function fillet_r(y) = flare_z - wall_top(y);
+// Teeth run along the full-height part of the side walls, from behind the
+// front curve to where the back curves in, centred in that span.
+full_height_y = cutaway_length + front_curve_length;
+teeth_span = back_curve_y - full_height_y - 2 * tooth_end_margin;
+tooth_pitch = tooth_base_length + tooth_gap;
+teeth = floor((teeth_span + tooth_gap) / tooth_pitch);
+first_tooth_y = full_height_y + tooth_end_margin + (teeth_span - (teeth * tooth_pitch - tooth_gap)) / 2
+  + tooth_base_length / 2;
+function tooth_y(i) = first_tooth_y + i * tooth_pitch;
 
-// In front of the front tower the wall rises from the lip's height at the
-// end of the cutaway to flare_z at the tower's face in one quarter ellipse,
-// level where it starts and upright where it meets the tower.
-front_curve_height = flare_z - lip_top;
+// A notch is the tooth grown by tooth_clearance. The floor has to be thick
+// enough over the front notch, at its inner edge, where the floor is lowest.
+notch_width = wall_thickness + 2 * tooth_clearance;
+notch_depth = tooth_height + tooth_clearance;
+notch_inner_x = tooth_x + notch_width / 2;
+chamfer_steps = max(1, ceil(top_chamfer / chamfer_step));
+floor_over_notch = floor_top(tooth_y(0) - tooth_base_length / 2 - tooth_clearance)
+  + (cross_reach - (notch_inner_x - wall_thickness)) * tan(cross_slope_angle) - floor_step;
 
-// Towers: the front one where the front curve puts it; the back one as far
-// back as it goes with its fillet ending before the wall curves in (a face at
-// y has its fillet reaching fillet_r(y) beyond it, which this solves for);
-// and one halfway between.
-back_curve_y = unit_length - back_radius;
-fillet_r0 = flare_z - floor_thickness - side_wall_height;   // fillet_r(0)
-tower_ys = let(y0 = cutaway_length + front_curve_length + tower_length / 2,
-               y2 = (back_curve_y - fillet_r0) / (1 - slope) - tower_length / 2)
-  [y0, (y0 + y2) / 2, y2];
-// The pins stand as far out as leaves 1 mm of tower outside the bar's pocket
-// at the top and outside the socket at the bottom. The sockets reach in
-// under the wall, into the floor; the towers' tops flare inwards to carry
-// the pockets.
-socket_d = pin_diameter + pin_clearance;
-socket_depth = key_height + pin_clearance;
-pocket_width = bar_width + bar_clearance;
-pin_x = -tower_out + 1 + max(pocket_width / 2, socket_d / 2 + socket_chamfer);   // on the left; mirrored on the right
-tower_inner_x = wall_thickness + tower_reach;
-// The floor, at the front tower's socket, where it reaches furthest into the
-// lane: the lowest the floor is over any socket.
-socket_inner_x = pin_x + socket_d / 2 + socket_chamfer;
-floor_over_socket = floor_top(tower_ys[0] - socket_d / 2 - socket_chamfer)
-  + (cross_reach - (socket_inner_x - wall_thickness)) * tan(cross_slope_angle) - floor_step;
-pin_spacing = width - 2 * pin_x;
-
-echo(str("Unit: ", width + 2 * tower_out, " x ", unit_length, " x ", height, " mm, holds ", eggs,
-         " eggs; bars ", pin_spacing + bar_width, " mm long, holes ", pin_spacing, " mm apart"));
+echo(str("Unit: ", width, " x ", unit_length, " x ", height, " mm (", height + tooth_height,
+         " mm with the teeth), holds ", eggs, " eggs; ", teeth, " teeth per side"));
 
 assert(length == 0 || length <= max_length, str("length is too long to fit the bed diagonally; at most ", max_length));
-assert(height <= bed_height, "the unit is too tall for the printer");
+assert(height + tooth_height <= bed_height, "the unit is too tall for the printer");
 assert(eggs >= 1, "the lane is too short for an egg");
 assert(front_corner_radius >= 0 && front_corner_radius <= width / 2, "front_corner_radius must be between 0 and half the width");
-assert(floor_top(tower_ys[2] + tower_length / 2) + egg_diameter < bar_bottom,
-       "an egg doesn't fit under the back bar: reduce slope_angle or increase headroom");
 assert(cross_slope_angle >= 0 && cross_rise < front_lip_height, "cross_slope_angle is too steep: the floor at the sides comes up past the front lip");
 assert(front_lip_height < egg_diameter / 2,
        "front_lip_height should be under half an egg, or the front egg is hard to lift out");
-assert(side_wall_height >= 0.4 * egg_diameter,
-       "side_wall_height is too low: eggs' ends could ride up over it and out between the towers");
-assert(side_wall_height + floor_top(unit_length) < bar_bottom, "side_wall_height comes up past the towers");
+assert(wall_lean_angle >= 45 && wall_lean_angle < 90, "wall_lean_angle must be at least 45 degrees, or the walls' curve overhangs too far to print");
+assert(wall_lean > 0, "wall_lean must be more than 0");
+assert(lean_start_z > lip_top, "the walls' S-curve is too tall: reduce wall_lean or wall_lean_angle");
+assert(wall_x(floor_top(unit_length) + cross_rise + egg_diameter / 2) < lane_clearance / 2,
+       "the walls come in too far, too low, and would catch the ends of the back eggs: reduce wall_lean or wall_lean_angle");
+assert(cutaway_length >= front_corner_radius, "cutaway_length must reach past the rounded front corners");
 assert(front_curve_length > 0, "front_curve_length must be more than 0");
-assert(tower_ys[2] - tower_ys[0] > 2 * tower_length, "the towers overlap: reduce cutaway_length or tower_length");
-assert(fillet_r(tower_ys[2] + tower_length / 2) > 0,
-       "the low wall comes up past where the towers' tops flare at the back: reduce side_wall_height or tower_reach");
-assert(floor_over_socket >= socket_depth + 1, "the floor is too thin over the front sockets: reduce pin_diameter or key_height");
-assert(socket_d + 2 * socket_chamfer <= tower_length, "the sockets are longer than the towers: increase tower_length");
-assert(pin_x + pin_diameter / 2 + 1 <= tower_inner_x,
-       "the towers' tops don't reach in far enough to carry the pins: increase tower_reach");
-assert(tower_flare_angle >= 45 && tower_flare_angle < 90,
-       "tower_flare_angle must be at least 45 degrees, or the towers' tops overhang too far to print");
-assert(pocket_width + 2 <= tower_length,
-       "the pockets leave less than 1 mm of tower in front of and behind the bars: increase tower_length or reduce bar_width");
-assert(bar_width - pin_diameter >= 3, "the bars are too narrow round their holes: increase bar_width or reduce pin_diameter");
+assert(teeth >= 2, "there's no room for two teeth on each side: reduce tooth_base_length or tooth_gap");
+assert(tooth_top_length > 0 && tooth_top_length < tooth_base_length, "tooth_top_length must be between 0 and tooth_base_length");
+assert(tooth_x - notch_width / 2 - notch_chamfer >= wall_thickness,
+       "the notches' chamfered mouths cut into the walls of the unit above: increase wall_lean or reduce notch_chamfer");
+assert(top_chamfer >= 0 && top_chamfer < wall_thickness / 2, "top_chamfer must be less than half wall_thickness");
+assert(floor_over_notch >= notch_depth + 1, "the floor is too thin over the front notches: reduce tooth_height or move the teeth back");
 
 // The unit's outline seen from above, grown by d (negative shrinks it).
 module plan(d = 0) {
   offset(delta = d) hull() {
-    translate([width / 2, unit_length - back_radius]) circle(r = back_radius);
+    translate([width / 2, back_curve_y]) circle(r = back_radius);
     if (front_corner_radius > 0) {
       for (x = [front_corner_radius, width - front_corner_radius])
         translate([x, front_corner_radius]) circle(r = front_corner_radius);
@@ -231,12 +212,6 @@ module both_sides() {
   translate([width, 0, 0]) mirror([1, 0, 0]) children();
 }
 
-// A chamfered round pin standing on z = 0, h high overall.
-module chamfered_pin(d, h, chamfer) {
-  cylinder(d = d, h = h - chamfer + overlap);
-  translate([0, 0, h - chamfer]) cylinder(d1 = d, d2 = d - 2 * chamfer, h = chamfer);
-}
-
 // The floor. Its rise towards the walls depends on the distance in from the
 // nearest wall, so it follows the curves at the front and back. It's built
 // as nested rings, each a step higher than the one inside it, then sheared
@@ -260,112 +235,113 @@ module floor_solid() {
   }
 }
 
-// The low wall round the sides and back: its top follows the floor's slope,
-// side_wall_height above the middle of the floor.
-module low_wall() {
-  below = unit_length * slope + 1;
-  intersection() {
-    linear_extrude(height, convexity = convexity) difference() {
-      plan();
-      plan(-wall_thickness);
-    }
-    on_slope() translate([-1, -1, -below]) cube([width + 2, unit_length + 2, below + floor_thickness + side_wall_height]);
-  }
+// The wall's cross-section, in (x measured in from the outside, z): upright,
+// then the S-curve inwards, then upright again to the top. The inside face
+// follows the outside, wall_thickness further in. inset moves both faces in
+// by that much, for building the top chamfer. It carries on upright above
+// the top, high enough for the teeth; whatever uses it cuts it to height.
+module wall_profile(inset = 0) {
+  steps = 32;
+  zs = concat([0], [for (i = [0 : steps]) lean_start_z + lean_height * i / steps], [height + tooth_height + 1]);
+  polygon(concat([for (z = zs) [wall_x(z) + inset, z]],
+                 [for (i = [len(zs) - 1 : -1 : 0]) [wall_x(zs[i]) + wall_thickness - inset, zs[i]]]));
 }
 
-// A tower on the left wall, centred on y, with its pin standing in the
-// bottom of its pocket (the pocket is cut in base()). It's as thick as the
-// wall plus tower_out, and seen from the front its top flares in over the
-// lane at tower_flare_angle up to a short straight band under the pocket.
-// Front and back, the low wall's top curves up into it in a quarter-circle
-// fillet, reaching down a little below the wall's top so its thin end stays
-// on the wall as the wall slopes. On the front tower, the front fillet is the
-// front curve instead.
-module tower(y, front = false) {
-  translate([0, y + tower_length / 2, 0]) rotate([90, 0, 0]) linear_extrude(tower_length)
-    polygon([[-tower_out, 0],
-             [wall_thickness, 0],
-             [wall_thickness, flare_z],
-             [tower_inner_x, bar_bottom - tower_band],
-             [tower_inner_x, height],
-             [-tower_out, height]]);
-  translate([-tower_out, 0, 0]) extrude_along_x(tower_out + wall_thickness) {
-    for (side = [-1, 1]) {
-      face = y + side * tower_length / 2;
-      r = fillet_r(face);
-      if (front && side < 0)
-        front_curve();
-      else
-        translate([face, wall_top(face)]) mirror([side < 0 ? 1 : 0, 0])
-          difference() {
-            translate([-overlap, -r * slope - overlap]) square([r + overlap, r + r * slope + overlap]);
-            translate([r, r]) circle(r = r);
-          }
-    }
-  }
-  translate([pin_x, y, bar_bottom - overlap]) chamfered_pin(pin_diameter, bar_thickness + key_height + overlap, pin_chamfer);
-}
+// The top chamfer is built in layers: layer i is the wall with both faces
+// moved in by chamfer_inset(i), cut off chamfer_drop(i) below the top. The
+// layer at the faces drops the full chamfer; the innermost doesn't drop.
+function chamfer_inset(i) = top_chamfer * i / chamfer_steps;
+function chamfer_drop(i) = top_chamfer - chamfer_inset(i);
 
-// The material under the front curve, in (y, z): from the lip's height at the
-// end of the cutaway up to flare_z at the front tower's face.
-module front_curve() {
-  difference() {
-    translate([cutaway_length, 0]) square([front_curve_length + overlap, flare_z]);
-    translate([cutaway_length, flare_z]) scale([front_curve_length, front_curve_height]) circle(r = 1);
-  }
-}
-
-// The pocket in the top of a tower that the bar's end sits in: round at the
-// outer end, round the pin, and open towards the lane.
-module pocket(y) {
-  translate([0, 0, bar_bottom]) linear_extrude(bar_thickness + 1) hull() {
-    translate([pin_x, y]) circle(d = pocket_width);
-    translate([pin_x, y - pocket_width / 2]) square([tower_inner_x + 1 - pin_x, pocket_width]);
-  }
-}
-
-// The socket under a tower, for the pin of the unit below, with a chamfered
-// mouth.
-module socket(y) {
-  translate([pin_x, y, -overlap]) {
-    cylinder(d = socket_d, h = socket_depth + overlap);
-    cylinder(d1 = socket_d + 2 * socket_chamfer, d2 = socket_d, h = socket_chamfer + overlap);
-  }
-}
-
-module base() {
+// The side walls' outline seen from the side, in (y, z): everything below
+// the top edge, which runs along the wall's top with the teeth on it, down
+// the front curve and along the lip. It runs well past the ends, so shrinking
+// it for the chamfer only lowers the top edge.
+module side_outline() {
   difference() {
     union() {
-      floor_solid();
-      difference() {
-        low_wall();
-        // Cutaway: the walls come down to the lip's height at the front,
-        // then follow the front curve up to the front tower.
-        translate([-1, 0, 0]) extrude_along_x(width + 2) difference() {
-          translate([-1, lip_top]) square([tower_ys[0] - tower_length / 2 + 1, height]);
-          front_curve();
-        }
+      translate([-unit_length, -1]) square([3 * unit_length, height + 1]);
+      for (i = [0 : teeth - 1]) translate([0, height - overlap]) tooth_profile(tooth_y(i));
+    }
+    cutaway();
+  }
+}
+
+// The walls, with the top chamfer: the side walls (and their teeth) along
+// the straight sides, the profile run round the back, and the front corners
+// and front wall, which are upright and only come up to the lip.
+module walls() {
+  for (i = [0 : chamfer_steps]) {
+    both_sides() intersection() {
+      translate([0, back_curve_y + overlap, 0]) rotate([90, 0, 0])
+        linear_extrude(back_curve_y - front_corner_radius + 2 * overlap) wall_profile(chamfer_inset(i));
+      translate([-1, 0, 0]) extrude_along_x(width / 2 + 1) offset(delta = -chamfer_drop(i)) side_outline();
+    }
+    translate([width / 2, back_curve_y, 0]) rotate_extrude(angle = 180)
+      translate([back_radius, 0]) mirror([1, 0]) intersection() {
+        wall_profile(chamfer_inset(i));
+        translate([-1, -1]) square([back_radius, height + 1 - chamfer_drop(i)]);
       }
-      both_sides() for (i = [0 : 2]) tower(tower_ys[i], front = i == 0);
+    linear_extrude(lip_top - chamfer_drop(i), convexity = convexity) difference() {
+      plan(-chamfer_inset(i));
+      plan(-wall_thickness + chamfer_inset(i));
+      translate([-1, front_corner_radius]) square([width + 2, unit_length]);
     }
-    both_sides() for (y = tower_ys) {
-      socket(y);
-      pocket(y);
+  }
+}
+
+// What's cut off the side walls at the front, in (y, z): down to the lip's
+// height as far back as cutaway_length, then a quarter ellipse back up to
+// the full height, level where it starts and upright where it ends.
+module cutaway() {
+  difference() {
+    translate([-unit_length, lip_top]) square([full_height_y + unit_length, 2 * height]);
+    difference() {
+      translate([cutaway_length, 0]) square([front_curve_length + overlap, height]);
+      translate([cutaway_length, height]) scale([front_curve_length, height - lip_top]) circle(r = 1);
     }
+  }
+}
+
+// A tooth's side view, in (y, z), centred on y, standing on z = 0.
+module tooth_profile(y, grow = 0) {
+  polygon([[y - tooth_base_length / 2 - grow, -grow],
+           [y + tooth_base_length / 2 + grow, -grow],
+           [y + tooth_top_length / 2 + grow, tooth_height + grow],
+           [y - tooth_top_length / 2 - grow, tooth_height + grow]]);
+}
+
+// The notch under the floor for a tooth of the unit below: the tooth grown
+// by tooth_clearance all round, cut up from the bottom, with its mouth
+// chamfered along both long sides.
+module notch(y) {
+  translate([tooth_x - notch_width / 2, 0, 0]) extrude_along_x(notch_width) tooth_profile(y, tooth_clearance);
+  intersection() {
+    translate([0, y + tooth_base_length, 0]) rotate([90, 0, 0]) linear_extrude(2 * tooth_base_length)
+      polygon([[tooth_x - notch_width / 2 - notch_chamfer, -overlap],
+               [tooth_x + notch_width / 2 + notch_chamfer, -overlap],
+               [tooth_x + notch_width / 2, notch_chamfer],
+               [tooth_x - notch_width / 2, notch_chamfer]]);
+    translate([tooth_x - notch_width / 2 - notch_chamfer - 1, 0, 0])
+      extrude_along_x(notch_width + 2 * notch_chamfer + 2) tooth_profile(y, tooth_clearance);
+  }
+}
+
+// The unit is built from many intersections and differences, so it's
+// rendered as a solid even in the F5 preview; otherwise the preview gives up
+// ("Normalized tree is growing past 200000 elements") and shows nothing.
+module unit() {
+  render(convexity = convexity) difference() {
+    union() {
+      floor_solid();
+      walls();
+    }
+    both_sides() for (i = [0 : teeth - 1]) notch(tooth_y(i));
     if (floor_slot_width > 0)
       translate([0, 0, -1]) linear_extrude(height + 2) hull()
         for (y = [wall_thickness + floor_slot_inset + floor_slot_width / 2,
                   unit_length - wall_thickness - floor_slot_inset - floor_slot_width / 2])
           translate([width / 2, y]) circle(d = floor_slot_width);
-  }
-}
-
-// A bar, lying flat, with its holes on the X axis, the first at the origin.
-// Its ends are rounded round the holes.
-module bar() {
-  linear_extrude(bar_thickness) difference() {
-    hull() for (x = [0, pin_spacing]) translate([x, 0]) circle(d = bar_width);
-    for (x = [0, pin_spacing]) translate([x, 0]) circle(d = pin_diameter + bar_hole_fit);
   }
 }
 
@@ -377,15 +353,8 @@ module egg(n, z) {
     scale([egg_length / egg_diameter, 1, 1]) sphere(d = egg_diameter, $fn = 48);
 }
 
-module assembly() {
-  for (s = [0 : preview_stack - 1]) translate([0, 0, s * height]) {
-    color("wheat") base();
-    for (y = tower_ys) color("peru") translate([pin_x, y, bar_bottom]) bar();
-    if (show_eggs)
-      for (n = [0 : eggs - 1]) %egg(n, 0);
-  }
+for (s = [0 : preview_stack - 1]) {
+  translate([0, 0, s * height]) unit();
+  if (show_eggs)
+    for (n = [0 : eggs - 1]) %egg(n, s * height);
 }
-
-if (part == "base") base();
-else if (part == "bar") bar();
-else assembly();
