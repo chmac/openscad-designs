@@ -18,11 +18,29 @@
 // front it slows the eggs before they reach the lip. The side walls are cut
 // down to the lip's height at the front so you can get your fingers round
 // the front egg, then curve smoothly back up to the full height.
-// Printing: as modelled, flat bottom on the bed, turned 45 degrees in the
-// slicer to lie along the bed's diagonal. Nothing needs support: the walls'
-// S-curve is never shallower than wall_lean_angle, and the notches open onto
-// the bed with sloping sides and chamfered mouths. Both edges of the walls'
-// top are chamfered all the way round.
+// The gate is a separate part that closes the front: a U, with a bar across
+// the front of the unit, just in front of it, and an arm along the top of
+// each side. Each arm is two bars, one either side of the narrow top of the
+// wall, following its profile. In front of the side wall, above its
+// cut-down part, the arm is solid down to the wall's front curve, which
+// stops the gate in the right place and ties the two bars together. The outer bar sits in the step the S-curve makes,
+// so nothing sticks out at the sides. It slides on from the front, the bars
+// follow the S-curve so it hooks on, and diamond pegs on each outer bar
+// drop into holes in the wall. No part of it is anywhere the unit is.
+// Its front is solid, with an optional label cut into it.
+// A lattice of diamond-shaped holes runs along the straight part of each
+// side wall, all the way up into the narrow top section where the gate's
+// bars sit, so the gate hooks into it; the holes also let you get at the
+// eggs. Every edge is at hole_angle, so they print cleanly.
+// Printing: the unit as modelled, flat bottom on the bed, turned 45 degrees
+// in the slicer to lie along the bed's diagonal. Nothing needs support: the
+// walls' S-curve is never shallower than wall_lean_angle, and the notches
+// open onto the bed with sloping sides and chamfered mouths. Both edges of
+// the walls' top are chamfered all the way round. The gate prints front
+// face down, its arms standing up: part = "gate" turns it that way.
+
+// --- Part ---
+part = "assembly";          // [unit, gate, assembly] which part to show; assembly has the gate fitted; export unit and gate separately for printing
 
 // --- Eggs ---
 egg_length = 62;            // mm, longest egg to fit, tip to tip
@@ -62,13 +80,37 @@ notch_chamfer = 1.5;        // mm, 45 degree chamfer along both long sides of ea
 top_chamfer = 0.6;          // mm, chamfers both edges of the walls' top all the way round: along the teeth, down the front curve and round the front lip
 chamfer_step = 0.2;         // mm, the top chamfer is built in steps this size; about a layer height
 
+// --- Side wall holes (a lattice of diamonds along the straight part of each side wall, all the way up; the gate hooks into it) ---
+hole_width = 6;             // mm, across each diamond
+hole_angle = 60;            // degrees from horizontal, the diamonds' edges
+hole_strut = 2;             // mm, wall left between diamonds, square to their edges
+hole_floor_gap = 3;         // mm, from the floor at the wall up to the lowest diamonds
+hole_top_gap = 3;           // mm, from the highest diamonds up to the top of the walls
+hole_end_margin = 5;        // mm, solid wall at each end of the lattice, behind the front curve and before the back curves in
+
+// --- Gate (a U-shaped band across the top of the front, hooked onto the narrow top of the side walls) ---
+gate_height = 30;           // mm
+gate_top_gap = 0.5;         // mm, between the top of the gate and the top of the walls, so the unit above doesn't sit on it
+gate_arm_bottom = 44;       // mm, above the bottom of the unit, where the bars along the walls start; keeps them clear of the eggs
+gate_arm_end = 100;         // mm, from the front of the unit to the back ends of the gate's arms
+gate_thickness = 2;         // mm, of the bars either side of the wall
+gate_clearance = 0.3;       // mm, between the gate and the unit
+gate_pegs = 2;              // diamond pegs on each outer bar, each dropping into a hole in the wall
+gate_peg_clearance = 0.3;   // mm, all round between a peg and its hole, so it seats easily
+gate_peg_depth = 1.2;       // mm, how far a peg reaches into the wall from its outside face; at most wall_thickness
+gate_peg_chamfer = 0.6;     // mm, 45 degree chamfer round each peg's tip, so it slides over the wall and into its hole
+gate_label = "";            // text cut into the gate's front face; "" for none
+gate_label_size = 10;       // mm, height of the label's capitals
+gate_label_depth = 0.6;     // mm, how deep the label is cut; gate_thickness cuts right through
+gate_label_font = "Liberation Sans:style=Bold";
+
 // --- Printer ---
 bed_size = 256;             // mm, square bed (Bambu Lab X2D: 256 x 256 x 260)
 bed_height = 260;           // mm
 bed_margin = 3;             // mm, kept clear round the part on the bed
 
 // --- Preview ---
-preview_stack = 1;          // units shown stacked, to check the fit; keep at 1 for the STL
+preview_stack = 1;          // units shown stacked in the assembly, to check the fit
 show_eggs = false;          // draw ghost eggs in the F5 preview, to check the fit; never exported
 
 // ============================================================
@@ -152,11 +194,52 @@ notch_width = wall_thickness + 2 * tooth_clearance;
 notch_depth = tooth_height + tooth_clearance;
 notch_inner_x = tooth_x + notch_width / 2;
 chamfer_steps = max(1, ceil(top_chamfer / chamfer_step));
+
+// The gate runs from gate_bottom up to gate_top.
+gate_top = height - gate_top_gap;
+gate_bottom = gate_top - gate_height;
+
+// The lattice of diamond holes. Diamonds are hole_width wide and hole_h
+// tall; spaced like this, the struts between them are all hole_strut wide.
+// Rows alternate, offset by half a diamond. The lattice fills a band from
+// hole_floor_gap above the floor at the wall (which rises towards the back)
+// up to hole_top_gap below the top of the walls, keeping only whole
+// diamonds.
+hole_h = hole_width * tan(hole_angle);
+hole_gap_y = hole_strut / sin(hole_angle);
+hole_pitch_y = hole_width + hole_gap_y;
+hole_pitch_z = (hole_h + hole_gap_y * tan(hole_angle)) / 2;
+hole_y0 = full_height_y + hole_end_margin;
+hole_y1 = back_curve_y - hole_end_margin;
+function hole_band_bottom(y) = floor_top(y) + cross_rise + hole_floor_gap;
+hole_band_top = height - hole_top_gap;
+hole_z0 = hole_band_bottom(hole_y0) + hole_h / 2;
+hole_rows = max(0, floor((hole_band_top - hole_z0 - hole_h / 2) / hole_pitch_z) + 1);
+hole_centres = [for (j = [0 : max(0, hole_rows - 1)], i = [0 : ceil((hole_y1 - hole_y0) / hole_pitch_y)])
+  let(y = hole_y0 + hole_width / 2 + i * hole_pitch_y + (j % 2) * hole_pitch_y / 2, z = hole_z0 + j * hole_pitch_z)
+  if (hole_rows > 0 && y + hole_width / 2 <= hole_y1 && z - hole_h / 2 >= hole_band_bottom(y) && z + hole_h / 2 <= hole_band_top)
+    [y, z]];
+
+// The gate's pegs go in the holes the outer bar fully covers: in the row of those nearest the middle of the bar's
+// height, spread as far apart along it as they go.
+gate_peg_holes = [for (c = hole_centres)
+  if (c[0] + hole_width / 2 <= gate_arm_end - 2
+      && c[1] - hole_h / 2 >= gate_arm_bottom && c[1] + hole_h / 2 <= gate_top
+      && wall_x(c[1] - hole_h / 2) - gate_clearance - gate_thickness >= 0)
+    c];
+gate_peg_mid_z = (gate_arm_bottom + gate_top) / 2;
+gate_peg_dz = [for (c = gate_peg_holes) abs(c[1] - gate_peg_mid_z)];
+gate_peg_z = len(gate_peg_holes) > 0 ? gate_peg_holes[search(min(gate_peg_dz), gate_peg_dz)[0]][1] : gate_peg_mid_z;
+gate_peg_row = [for (c = gate_peg_holes) if (c[1] == gate_peg_z) c];
+gate_peg_at = gate_pegs == 1 ? [gate_peg_row[floor((len(gate_peg_row) - 1) / 2)]]
+  : [for (i = [0 : gate_pegs - 1]) gate_peg_row[round(i * (len(gate_peg_row) - 1) / (gate_pegs - 1))]];
+gate_peg_steps = max(1, ceil(gate_peg_chamfer / chamfer_step));
 floor_over_notch = floor_top(tooth_y(0) - tooth_base_length / 2 - tooth_clearance)
   + (cross_reach - (notch_inner_x - wall_thickness)) * tan(cross_slope_angle) - floor_step;
 
 echo(str("Unit: ", width, " x ", unit_length, " x ", height, " mm (", height + tooth_height,
-         " mm with the teeth), holds ", eggs, " eggs; ", teeth, " teeth per side"));
+         " mm with the teeth), holds ", eggs, " eggs; ", teeth, " teeth per side; ",
+         len(hole_centres), " diamond holes per side in ", hole_rows, " rows"));
 
 assert(length == 0 || length <= max_length, str("length is too long to fit the bed diagonally; at most ", max_length));
 assert(height + tooth_height <= bed_height, "the unit is too tall for the printer");
@@ -178,6 +261,24 @@ assert(tooth_x - notch_width / 2 - notch_chamfer >= wall_thickness,
        "the notches' chamfered mouths cut into the walls of the unit above: increase wall_lean or reduce notch_chamfer");
 assert(top_chamfer >= 0 && top_chamfer < wall_thickness / 2, "top_chamfer must be less than half wall_thickness");
 assert(floor_over_notch >= notch_depth + 1, "the floor is too thin over the front notches: reduce tooth_height or move the teeth back");
+assert(gate_bottom - lip_top < egg_diameter - 5,
+       "the gap between the lip and the gate is big enough to get an egg out: increase gate_height");
+assert(gate_arm_bottom > gate_bottom && gate_arm_bottom < gate_top - hole_h,
+       "gate_arm_bottom must be inside the gate, with room for a row of holes above it");
+assert(gate_arm_bottom > floor_top(gate_arm_end) + cross_rise + egg_diameter / 2 + 5,
+       "the gate's inner bars come down too near the eggs: increase gate_arm_bottom or reduce gate_arm_end");
+assert(gate_pegs >= 1 && len(gate_peg_row) >= gate_pegs,
+       "there aren't enough holes where the gate's outer bars can reach them: fewer gate_pegs, lengthen gate_arm_end or lower gate_arm_bottom");
+assert(gate_peg_depth > gate_peg_chamfer && gate_peg_depth <= wall_thickness,
+       "gate_peg_depth must be more than gate_peg_chamfer and at most wall_thickness");
+assert(gate_peg_clearance + gate_peg_chamfer < hole_width / 2 * sin(hole_angle) - 0.5,
+       "the pegs come out too thin: reduce gate_peg_clearance or gate_peg_chamfer");
+assert(gate_label_depth > 0 && gate_label_depth <= gate_thickness,
+       "gate_label_depth must be more than 0 and at most gate_thickness");
+assert(hole_angle >= 45 && hole_angle < 90, "hole_angle must be at least 45 degrees, or the holes' tops overhang too far to print");
+assert(len(hole_centres) > 0, "there's no room for any diamond holes: reduce hole_width or the gaps");
+assert(gate_arm_end > full_height_y + 2 * hole_width && gate_arm_end < back_curve_y,
+       "gate_arm_end must be behind the front curve and before the back curves in");
 
 // The unit's outline seen from above, grown by d (negative shrinks it).
 module plan(d = 0) {
@@ -241,10 +342,16 @@ module floor_solid() {
 // by that much, for building the top chamfer. It carries on upright above
 // the top, high enough for the teeth; whatever uses it cuts it to height.
 module wall_profile(inset = 0) {
+  wall_layer(inset, wall_thickness - inset);
+}
+
+// A layer following the wall's S-curve, in (x, z): from `from` to `to`
+// measured in from the wall's outside face (negative is outside it).
+module wall_layer(from, to) {
   steps = 32;
   zs = concat([0], [for (i = [0 : steps]) lean_start_z + lean_height * i / steps], [height + tooth_height + 1]);
-  polygon(concat([for (z = zs) [wall_x(z) + inset, z]],
-                 [for (i = [len(zs) - 1 : -1 : 0]) [wall_x(zs[i]) + wall_thickness - inset, zs[i]]]));
+  polygon(concat([for (z = zs) [wall_x(z) + from, z]],
+                 [for (i = [len(zs) - 1 : -1 : 0]) [wall_x(zs[i]) + to, zs[i]]]));
 }
 
 // The top chamfer is built in layers: layer i is the wall with both faces
@@ -274,10 +381,10 @@ module walls() {
   for (i = [0 : chamfer_steps]) {
     both_sides() intersection() {
       translate([0, back_curve_y + overlap, 0]) rotate([90, 0, 0])
-        linear_extrude(back_curve_y - front_corner_radius + 2 * overlap) wall_profile(chamfer_inset(i));
+        linear_extrude(back_curve_y - front_corner_radius + 2 * overlap, convexity = convexity) wall_profile(chamfer_inset(i));
       translate([-1, 0, 0]) extrude_along_x(width / 2 + 1) offset(delta = -chamfer_drop(i)) side_outline();
     }
-    translate([width / 2, back_curve_y, 0]) rotate_extrude(angle = 180)
+    translate([width / 2, back_curve_y, 0]) rotate_extrude(angle = 180, convexity = convexity)
       translate([back_radius, 0]) mirror([1, 0]) intersection() {
         wall_profile(chamfer_inset(i));
         translate([-1, -1]) square([back_radius, height + 1 - chamfer_drop(i)]);
@@ -327,6 +434,13 @@ module notch(y) {
   }
 }
 
+// A diamond in (y, z), centred on (y, z), w wide, with its edges at
+// hole_angle.
+module diamond(y, z, w) {
+  h = w * tan(hole_angle);
+  polygon([[y - w / 2, z], [y, z - h / 2], [y + w / 2, z], [y, z + h / 2]]);
+}
+
 // The unit is built from many intersections and differences, so it's
 // rendered as a solid even in the F5 preview; otherwise the preview gives up
 // ("Normalized tree is growing past 200000 elements") and shows nothing.
@@ -337,6 +451,9 @@ module unit() {
       walls();
     }
     both_sides() for (i = [0 : teeth - 1]) notch(tooth_y(i));
+    // The lattice of diamond holes, through both side walls.
+    translate([-1, 0, 0]) extrude_along_x(width + 2)
+      for (c = hole_centres) diamond(c[0], c[1], hole_width);
     if (floor_slot_width > 0)
       translate([0, 0, -1]) linear_extrude(height + 2) hull()
         for (y = [wall_thickness + floor_slot_inset + floor_slot_width / 2,
@@ -353,8 +470,63 @@ module egg(n, z) {
     scale([egg_length / egg_diameter, 1, 1]) sphere(d = egg_diameter, $fn = 48);
 }
 
-for (s = [0 : preview_stack - 1]) {
-  translate([0, 0, s * height]) unit();
-  if (show_eggs)
-    for (n = [0 : eggs - 1]) %egg(n, s * height);
+// The gate, in place on the unit, between gate_bottom and gate_top. A bar
+// across the front, gate_clearance in front of the unit; an arm along the
+// top of each side, from gate_arm_bottom up: the space round the narrow top
+// of the wall, following its S-curve, with the wall (grown by
+// gate_clearance) taken out. Behind the front curve that leaves two bars
+// either side of the wall; in front of it, the arm is solid down to the
+// front curve, which it stops against. The outer bars are trimmed
+// to stay inside the unit's sides. Diamond pegs on each outer bar drop into
+// holes in the wall, and the label is cut into the front.
+module gate() {
+  difference() {
+    union() {
+      translate([0, -gate_clearance - gate_thickness, gate_bottom]) cube([width, gate_thickness, gate_height]);
+      both_sides() {
+        difference() {
+          intersection() {
+            translate([0, gate_arm_end, 0]) rotate([90, 0, 0]) linear_extrude(gate_arm_end + gate_clearance + overlap, convexity = convexity)
+              offset(delta = gate_clearance + gate_thickness) wall_profile();
+            translate([0, -1, gate_arm_bottom]) cube([width / 2, gate_arm_end + 2, gate_top - gate_arm_bottom]);
+          }
+          // The side wall, grown by gate_clearance.
+          intersection() {
+            translate([0, gate_arm_end + 1, 0]) rotate([90, 0, 0]) linear_extrude(gate_arm_end + 2, convexity = convexity)
+              offset(delta = gate_clearance) wall_profile();
+            translate([-1, 0, 0]) extrude_along_x(width / 2 + 2) offset(delta = gate_clearance) side_outline();
+          }
+        }
+      }
+    }
+    if (gate_label != "")
+      translate([width / 2, -gate_clearance - gate_thickness + gate_label_depth, (gate_bottom + gate_top) / 2])
+        rotate([90, 0, 0]) linear_extrude(gate_label_depth + 1, convexity = convexity)
+          text(gate_label, size = gate_label_size, font = gate_label_font, halign = "center", valign = "center");
+  }
+  // Pegs on the outer bars: each hole's diamond, shrunk by
+  // gate_peg_clearance, from the middle of the bar into the wall, following
+  // its curve. The tip is chamfered in layers: each layer is shrunk a bit
+  // more and reaches a bit further in.
+  both_sides() for (c = gate_peg_at, k = [0 : gate_peg_steps])
+    intersection() {
+      extrude_along_x(width / 2)
+        offset(delta = -(gate_peg_clearance + gate_peg_chamfer * k / gate_peg_steps)) diamond(c[0], c[1], hole_width);
+      translate([0, c[0] + hole_width, 0]) rotate([90, 0, 0]) linear_extrude(2 * hole_width, convexity = convexity)
+        wall_layer(-gate_clearance - gate_thickness / 2,
+                   gate_peg_depth - gate_peg_chamfer * (1 - k / gate_peg_steps));
+    }
 }
+
+module assembly() {
+  for (s = [0 : preview_stack - 1]) translate([0, 0, s * height]) {
+    color("wheat") unit();
+    color("peru") render(convexity = convexity) gate();
+    if (show_eggs)
+      for (n = [0 : eggs - 1]) %egg(n, 0);
+  }
+}
+
+if (part == "unit") unit();
+else if (part == "gate") translate([0, 0, gate_clearance + gate_thickness]) rotate([90, 0, 0]) render(convexity = convexity) gate();
+else assembly();

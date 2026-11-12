@@ -34,12 +34,55 @@ the tops of the teeth) and holds 6 eggs up to 62 × 46 mm. The top of the
 lane is narrower than an egg is long, so eggs go in from the front, not the
 top.
 
-Doors or shutters to mark which unit's eggs to eat next are planned for a
-later version.
+## Side wall holes
+
+A lattice of diamond-shaped holes runs along the straight part of each side
+wall, all the way up into the narrow top section where the gate's bars sit,
+so the gate can hook into it; the holes also let you get at the eggs. The
+diamonds are 6 mm wide and about 10 mm tall, every edge at 60 degrees so
+they print cleanly, with 2 mm of wall between them, in offset rows that
+nest together. They fill the band from 3 mm above the floor up to 3 mm
+below the top of the walls: six rows at the front, fewer towards the back,
+where the floor is higher.
+
+## Gate
+
+Each unit has a gate that closes its front, so the closed units are the
+eggs for later and the open one is the eggs for now. Seen from above it's a
+U. Its front is a bar 30 mm tall across the front of the unit, just in
+front of it, from about 32 mm up to just below the top of the walls. The
+gap left between the lip and the bar is too small to get an egg out.
+
+An arm runs back along the top of each side, 100 mm from the front: two
+bars, one either side of the narrow top of the wall, following its
+profile. In front of the side wall, above its cut-down part, the arm is
+solid right down to the wall's front curve, 0.3 mm off it. That stops the
+gate going on too far, and ties the two bars together so they grip the
+wall. The
+outer bar sits in the step the walls' S-curve makes, so nothing sticks out
+past the unit's sides. Both bars follow the S-curve, which hooks the gate
+on, and two diamond pegs on each outer bar drop into the lattice's holes,
+so it can't slide off when you tip the unit forwards. The pegs are the
+holes' own diamonds, 0.3 mm smaller all round so they seat easily rather
+than pressing in, and reach 1.2 mm into the wall, with a chamfer round the
+tip so they ride over the wall as the gate slides on. They go in the row
+of holes nearest the middle of the bar's height, as far apart along it as
+they go (by default about 74 and 91 mm back, 52 mm up). To take the gate
+off, ease the outer bars outwards and slide it forwards. No part of the gate is anywhere the unit is;
+there's 0.3 mm between them everywhere. It slides on from the front, which
+works with units stacked and packed side by side. Its front is solid, so
+you can cut a label into it (`gate_label`): 0.6 mm deep by default, or set
+`gate_label_depth` to `gate_thickness` to cut the letters right through,
+which loses the middles of letters like O and A.
 
 ## Printing
 
-Print it as modelled, flat bottom on the bed, with no supports, turned 45
+Each unit is the unit itself and a gate. Print the gate front face down,
+its arms standing up (`make` exports it that way round), so the label is
+cut into the smooth bottom face and the bars' S-curve is built straight up.
+The pegs' lower edges are the only overhang, 30 degrees from the bed but
+only about 1.5 mm proud of the bar. Print the unit as modelled,
+flat bottom on the bed, with no supports, turned 45
 degrees in the slicer so it lies along the bed's diagonal. The floor is
 solid, from 3 mm thick at the front to about 14 mm at the back (along the
 middle; about 3 mm more at the walls), so the slicer's infill setting
@@ -54,10 +97,11 @@ steps, about a layer high.
 ## Usage
 
 Open `egg-tray.scad` in OpenSCAD, edit the parameters at the top, F5 to
-preview, F6 to render. Or from the command line:
+preview, F6 to render. Set `part` to `unit` or `gate` to export each part on
+its own for printing. Or from the command line:
 
 ```sh
-make        # exports stl/egg-tray.stl (needs the openscad CLI)
+make        # exports stl/egg-tray.stl and stl/egg-tray_gate.stl (needs the openscad CLI)
 make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
 ```
 
@@ -65,6 +109,7 @@ make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
 
 | Parameter | Meaning |
 | --- | --- |
+| `part` | Which part to show: `unit`, `gate` (front face down, for printing), or `assembly` (with the gate fitted) |
 | `egg_length` | Longest egg to fit, tip to tip, mm |
 | `egg_diameter` | Fattest egg to fit, across its widest part, mm |
 | `length` | Front to back, mm; 0 makes it as long as fits diagonally on the bed |
@@ -93,7 +138,27 @@ make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
 | `notch_chamfer` | 45 degree chamfer along both long sides of each notch's mouth, to guide the teeth in, mm |
 | `top_chamfer` | Chamfers both edges of the walls' top all the way round, mm |
 | `chamfer_step` | Height of the steps the top chamfer is built in, mm; about a layer height |
+| `hole_width` | Across each diamond hole in the side walls, mm |
+| `hole_angle` | Slope of the diamonds' edges, degrees from horizontal |
+| `hole_strut` | Wall left between diamonds, square to their edges, mm |
+| `hole_floor_gap` | From the floor at the wall up to the lowest diamonds, mm |
+| `hole_top_gap` | From the highest diamonds up to the top of the walls, mm |
+| `hole_end_margin` | Solid wall at each end of the lattice, mm |
+| `gate_height` | mm |
+| `gate_top_gap` | Between the top of the gate and the top of the walls, so the unit above doesn't sit on it, mm |
+| `gate_arm_bottom` | Above the bottom of the unit, where the bars along the walls start; keeps them clear of the eggs, mm |
+| `gate_thickness` | Of the bars either side of the wall, mm |
+| `gate_arm_end` | From the front of the unit to the back ends of the gate's arms, mm |
+| `gate_clearance` | Between the gate and the unit, mm |
+| `gate_pegs` | Diamond pegs on each outer bar, each dropping into a hole in the wall |
+| `gate_peg_clearance` | All round between a peg and its hole, so it seats easily, mm |
+| `gate_peg_depth` | How far a peg reaches into the wall from its outside face; at most `wall_thickness`, mm |
+| `gate_peg_chamfer` | 45 degree chamfer round each peg's tip, so it slides over the wall and into its hole, mm |
+| `gate_label` | Text cut into the gate's front face; `""` for none |
+| `gate_label_size` | Height of the label's capitals, mm |
+| `gate_label_depth` | How deep the label is cut; `gate_thickness` cuts right through, mm |
+| `gate_label_font` | Font for the label |
 | `bed_size`, `bed_height` | Printer's build volume, mm (X2D: 256 × 256 × 260) |
 | `bed_margin` | Kept clear round the part on the bed, mm |
-| `preview_stack` | Units shown stacked, to check the fit; `make` always exports one |
+| `preview_stack` | Units shown stacked in the assembly, to check the fit |
 | `show_eggs` | Draw ghost eggs in the F5 preview, to check the fit; never exported |
