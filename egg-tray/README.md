@@ -21,9 +21,10 @@ smoothly back up to the full height.
 A row of teeth runs along the top of each side wall: seen from the side,
 trapezoids with sloping sides. Matching notches in the underside of the
 floor take the teeth of the unit below, so a unit on top holds the walls of
-the one under it in place. Each notch is 0.5 mm bigger than its tooth all
-round, and its mouth has a 1.5 mm chamfer along both long sides; with the
-teeth's sloping ends, that guides the unit above into place. The
+the one under it in place. Each notch is 0.5 mm wider than its tooth on
+each side and 0.5 mm deeper, and its mouth has a 1.5 mm chamfer along both
+long sides; with the teeth's sloping ends, that guides the unit above into
+place. The exact positions are under "Stacking spec" below. The
 walls' S-curve puts the teeth over solid floor in the unit above, where
 there's room for the notches. Any unit stacks on any other.
 
@@ -33,6 +34,115 @@ ones, so the unit can be longer. By default it's 72 × 320 × 63 mm (67 mm to
 the tops of the teeth) and holds 6 eggs up to 62 × 46 mm. The top of the
 lane is narrower than an egg is long, so eggs go in from the front, not the
 top.
+
+## Stacking spec
+
+A standard for stacking: any part that meets it fits any other. A lower
+part has teeth on top; an upper part has notches underneath. They don't
+have to be the same size or shape. Two parts mate (the upper sits on the
+lower and is held in place) if each meets its criteria below and the pair
+meets the pair criteria. All sizes are in mm. This unit meets the standard
+as both a lower and an upper part, so it stacks on itself.
+
+### Reference frame
+
+Each part has an interface origin, a centreline through it and a mating
+plane: its top for a lower part, its underside for an upper part.
+
+- **x**: across, square to the centreline, from the centreline.
+- **y**: along the centreline, from the origin.
+- **z**: up, square to the mating plane, from the mating plane.
+
+The parts are mated when their origins, centrelines and mating planes
+coincide. The standard is symmetric left to right and front to back, so
+either part can be turned 180 degrees.
+
+- **Rails**: two strips, one each side, from x = 28.5 to 30.9 and from
+  x = −28.5 to −30.9 (each 2.4 wide, centred at ±29.7, so 59.4 apart).
+  Every x below is given for one side; the other side is its mirror image.
+- **Positions**: y = −90, −60, −30, 0, 30, 60 and 90 (seven, 30 apart). Teeth
+  and notches go only at these positions, on the rails.
+
+### The nominal shapes
+
+**Tooth**: centred on a rail and a position. 2.4 wide (the rail's width),
+standing from z = 0 to 4. Front to back it's 16 long at z = 0 and 8 long at
+z = 4, its ends sloping straight between, at 45 degrees.
+
+**Notch**: centred on a rail and a position. 3.4 wide (x = 28.0 to 31.4),
+from z = 0 up to 4.5. Front to back it's 16.2 long at z = 0 and 9 long at
+z = 4.5, its ends sloping straight between.
+
+### Lower part (teeth on top)
+
+1. Nothing rises above z = 0 except teeth.
+2. Teeth are only at positions on the rails. It may leave out any of them.
+3. Each tooth lies inside the nominal tooth, and each of its faces is no
+   more than 0.2 inside the nominal one (measured along x for the sides,
+   along y for the ends, along z for the top). Its edges may be chamfered
+   or rounded up to 0.6.
+4. The rails' tops are flat at z = 0, to within 0.1, wherever the upper part
+   rests on them (see pair criterion 10). Their edges may be chamfered or
+   rounded up to 0.6.
+
+### Upper part (notches underneath)
+
+5. Nothing reaches below z = 0.
+6. No part of it is inside the nominal notch at any position on either
+   rail. Wherever it's over one, that space is its notch there, so it
+   clears any tooth the lower part has at that position.
+7. Each face of each notch is no more than 0.2 outside the nominal one
+   (measured along x for the sides, along y for the ends, along z for the
+   top). The one exception: the mouth may be chamfered at 45 degrees along
+   both long sides, up to 1.5, only within the notch's length at z = 0.
+   The ends aren't chamfered.
+8. Over the rails, its underside is flat at z = 0, to within 0.1, apart
+   from the notches and their mouth chamfers.
+
+### Pair criteria
+
+9. At least one tooth on each rail has a whole notch over it (not cut off
+    by the edge of the upper part), so the parts locate both ways and can't
+    turn.
+10. On each rail, the lower part's flat rail top and the upper part's flat
+    underside meet over at least 10 of the rail's length in all.
+11. The upper part's centre of mass, loaded as it will be used, lies over
+    the area between the contact on the two rails, so it can't tip.
+
+### The fit
+
+With these criteria, a tooth in its notch has:
+
+| | Nominal tooth and notch | Smallest tooth, biggest notch |
+| --- | --- | --- |
+| Each side | 0.5 | 0.9 |
+| Over the top | 0.5 | 0.9 |
+| Each end, at z = 0 | 0.1 | 0.5 |
+| Each end, at z = 4 | 0.9 | 1.3 |
+
+So the teeth locate the upper part front to back to within 0.1 to 0.5,
+and across to within 0.5 to 0.9.
+
+### This unit
+
+As a lower part: seven teeth on each rail, at every position, exactly the
+nominal tooth, with a 0.6 chamfer along both long edges like the rest of
+the wall's top. The rails are the tops of the side walls, flat between the
+teeth across the middle 1.2 of their width, from y = −111.05 to 111.05;
+behind that, the top carries on round the back in a semicircle at z = 0.
+Nothing else rises above z = 0.
+
+As an upper part: its underside is flat at z = 0 all over, apart from the
+notches and the floor slot (15 wide, on the centreline, clear of the
+rails). A notch at every position on each rail, exactly the nominal notch,
+with the full 1.5 mouth chamfer. Between notches the underside meets the
+rails over 13.8 at a time.
+
+The origin is the middle tooth's centre, 173.05 back from the front of the
+unit. The top mating plane is the top of the walls; the bottom mating plane
+is the underside, 63 below it, with its origin directly below the top one,
+at the middle notch's centre. The centreline runs down the middle of the
+unit, front to back.
 
 ## Side wall holes
 
@@ -139,7 +249,7 @@ make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
 | `tooth_height` | mm |
 | `tooth_gap` | Flat wall top between teeth, at their bases, mm |
 | `tooth_end_margin` | Flat wall top before the first tooth and after the last, mm |
-| `tooth_clearance` | Gap all round between a tooth and its notch, so units seat easily, mm |
+| `tooth_clearance` | Gap between a tooth and its notch at the sides and over the top, so units seat easily; at the ends the gap is less, 0.1 mm at the base with the defaults, mm |
 | `notch_chamfer` | 45 degree chamfer along both long sides of each notch's mouth, to guide the teeth in, mm |
 | `top_chamfer` | Chamfers both edges of the walls' top all the way round, mm |
 | `chamfer_step` | Height of the steps the top chamfer is built in, mm; about a layer height |

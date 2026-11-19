@@ -74,7 +74,7 @@ tooth_top_length = 8;       // mm, front to back, across the tooth's flat top
 tooth_height = 4;           // mm
 tooth_gap = 14;             // mm, flat wall top between teeth, at their bases
 tooth_end_margin = 5;       // mm, flat wall top before the first tooth and after the last
-tooth_clearance = 0.5;      // mm, gap all round between a tooth and its notch, so units seat easily
+tooth_clearance = 0.5;      // mm, gap between a tooth and its notch at the sides and over the top, so units seat easily; less at the ends (0.1 mm at the base with the defaults)
 notch_chamfer = 1.5;        // mm, 45 degree chamfer along both long sides of each notch's mouth, to guide the teeth in
 
 // --- Finish ---
