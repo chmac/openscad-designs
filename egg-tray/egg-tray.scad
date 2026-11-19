@@ -19,11 +19,13 @@
 // down to the lip's height at the front so you can get your fingers round
 // the front egg, then curve smoothly back up to the full height.
 // The gate is a separate part that closes the front: a U, with a bar across
-// the front of the unit, just in front of it, and an arm along the top of
-// each side. Each arm is two bars, one either side of the narrow top of the
-// wall, following its profile. In front of the side wall, above its
-// cut-down part, the arm is solid down to the wall's front curve, which
-// stops the gate in the right place and ties the two bars together. The outer bar sits in the step the S-curve makes,
+// the front of the unit, just in front of it, from the lip's height up, and
+// an arm along the top of each side. Each arm is two bars, one either side
+// of the narrow top of the wall, following its profile. In front of the
+// side wall the arm is solid, narrowing as it comes forward to the wall's
+// thickness, and comes down to rest on the cut-down wall: it stands where
+// the wall would be, straight on to the front bar, and its back stops
+// against the wall's front curve. The outer bar sits in the step the S-curve makes,
 // so nothing sticks out at the sides. It slides on from the front, the bars
 // follow the S-curve so it hooks on, and diamond pegs on each outer bar
 // drop into holes in the wall. No part of it is anywhere the unit is.
@@ -65,7 +67,6 @@ cutaway_length = 42;        // mm, from the front: the side walls are cut down t
 front_curve_length = 20;    // mm, front to back, of the curve from the cutaway back up to the full height
 floor_slot_width = 15;      // mm, slot down the middle of the floor; 0 for none
 floor_slot_inset = 15;      // mm, from the inside of the front and back walls to the slot's ends
-floor_step = 0.2;           // mm, the floor's rise towards the walls is built in steps this high; about a layer height
 
 // --- Teeth (along the top of each side wall; matching notches under the floor) ---
 tooth_base_length = 16;     // mm, front to back, at the tooth's base
@@ -89,7 +90,6 @@ hole_top_gap = 3;           // mm, from the highest diamonds up to the top of th
 hole_end_margin = 5;        // mm, solid wall at each end of the lattice, behind the front curve and before the back curves in
 
 // --- Gate (a U-shaped band across the top of the front, hooked onto the narrow top of the side walls) ---
-gate_height = 30;           // mm
 gate_top_gap = 0.5;         // mm, between the top of the gate and the top of the walls, so the unit above doesn't sit on it
 gate_arm_bottom = 44;       // mm, above the bottom of the unit, where the bars along the walls start; keeps them clear of the eggs
 gate_arm_end = 100;         // mm, from the front of the unit to the back ends of the gate's arms
@@ -142,7 +142,6 @@ back_curve_y = unit_length - back_radius;
 function floor_top(y) = floor_thickness + y * slope;
 cross_reach = width / 2 - wall_thickness;
 cross_rise = cross_reach * tan(cross_slope_angle);
-floor_steps = max(1, ceil(cross_rise / floor_step));
 lip_top = floor_top(0) + front_lip_height;
 
 // Units stack this far apart: room to roll the front egg up onto the lip.
@@ -195,9 +194,16 @@ notch_depth = tooth_height + tooth_clearance;
 notch_inner_x = tooth_x + notch_width / 2;
 chamfer_steps = max(1, ceil(top_chamfer / chamfer_step));
 
-// The gate runs from gate_bottom up to gate_top.
+// The gate runs from gate_bottom, just above the lip's height, up to
+// gate_top.
 gate_top = height - gate_top_gap;
-gate_bottom = gate_top - gate_height;
+gate_bottom = lip_top + gate_clearance;
+// In front of the side wall, the arms narrow from the bars' full width to
+// the wall's thickness, in steps, ending gate_taper_y from the front; the
+// slope is 60 degrees from the bed, as the gate prints front face down.
+gate_taper_y = full_height_y - front_curve_length / 2;
+gate_taper_length = (gate_clearance + gate_thickness) * tan(60);
+gate_taper_steps = max(1, ceil((gate_clearance + gate_thickness) / chamfer_step));
 
 // The lattice of diamond holes. Diamonds are hole_width wide and hole_h
 // tall; spaced like this, the struts between them are all hole_strut wide.
@@ -235,7 +241,7 @@ gate_peg_at = gate_pegs == 1 ? [gate_peg_row[floor((len(gate_peg_row) - 1) / 2)]
   : [for (i = [0 : gate_pegs - 1]) gate_peg_row[round(i * (len(gate_peg_row) - 1) / (gate_pegs - 1))]];
 gate_peg_steps = max(1, ceil(gate_peg_chamfer / chamfer_step));
 floor_over_notch = floor_top(tooth_y(0) - tooth_base_length / 2 - tooth_clearance)
-  + (cross_reach - (notch_inner_x - wall_thickness)) * tan(cross_slope_angle) - floor_step;
+  + (cross_reach - (notch_inner_x - wall_thickness)) * tan(cross_slope_angle);
 
 echo(str("Unit: ", width, " x ", unit_length, " x ", height, " mm (", height + tooth_height,
          " mm with the teeth), holds ", eggs, " eggs; ", teeth, " teeth per side; ",
@@ -261,8 +267,6 @@ assert(tooth_x - notch_width / 2 - notch_chamfer >= wall_thickness,
        "the notches' chamfered mouths cut into the walls of the unit above: increase wall_lean or reduce notch_chamfer");
 assert(top_chamfer >= 0 && top_chamfer < wall_thickness / 2, "top_chamfer must be less than half wall_thickness");
 assert(floor_over_notch >= notch_depth + 1, "the floor is too thin over the front notches: reduce tooth_height or move the teeth back");
-assert(gate_bottom - lip_top < egg_diameter - 5,
-       "the gap between the lip and the gate is big enough to get an egg out: increase gate_height");
 assert(gate_arm_bottom > gate_bottom && gate_arm_bottom < gate_top - hole_h,
        "gate_arm_bottom must be inside the gate, with room for a row of holes above it");
 assert(gate_arm_bottom > floor_top(gate_arm_end) + cross_rise + egg_diameter / 2 + 5,
@@ -314,23 +318,23 @@ module both_sides() {
 }
 
 // The floor. Its rise towards the walls depends on the distance in from the
-// nearest wall, so it follows the curves at the front and back. It's built
-// as nested rings, each a step higher than the one inside it, then sheared
-// so it all rises towards the back, and cut off flat at z = 0.
+// nearest wall, so it follows the curves at the front and back. The space
+// above it is the hull of the inside outline shrunk by cross_reach (down to
+// a sliver along the middle) at floor_thickness and the full inside outline
+// cross_rise higher; the outline is convex, so that gives a smooth, even
+// slope. It's then sheared so it all rises towards the back, and cut off
+// flat at z = 0.
 module floor_solid() {
   below = unit_length * slope + 1;    // depth below z = 0 that the shear lifts back up
   intersection() {
     linear_extrude(height) plan(-wall_thickness + overlap);
-    on_slope() translate([0, 0, -below]) {
-      linear_extrude(below + floor_thickness) plan(-wall_thickness + overlap);
-      for (i = [1 : floor_steps]) {
-        inset = cross_reach * i / floor_steps;
-        linear_extrude(below + floor_thickness + (cross_reach - inset) * tan(cross_slope_angle) + overlap,
-                       convexity = convexity)
-          difference() {
-            plan(-wall_thickness + overlap);
-            plan(-wall_thickness - inset);
-          }
+    on_slope() translate([0, 0, -below]) difference() {
+      linear_extrude(below + floor_thickness + cross_rise + overlap) plan(-wall_thickness + overlap);
+      hull() {
+        translate([0, 0, below + floor_thickness])
+          linear_extrude(overlap) plan(-wall_thickness - cross_reach + overlap);
+        translate([0, 0, below + floor_thickness + cross_rise])
+          linear_extrude(1) plan(-wall_thickness + 2 * overlap);
       }
     }
   }
@@ -471,25 +475,35 @@ module egg(n, z) {
 }
 
 // The gate, in place on the unit, between gate_bottom and gate_top. A bar
-// across the front, gate_clearance in front of the unit; an arm along the
-// top of each side, from gate_arm_bottom up: the space round the narrow top
-// of the wall, following its S-curve, with the wall (grown by
-// gate_clearance) taken out. Behind the front curve that leaves two bars
-// either side of the wall; in front of it, the arm is solid down to the
-// front curve, which it stops against. The outer bars are trimmed
+// across the front, gate_clearance in front of the unit; an arm along each
+// side, with the side wall (grown by gate_clearance) taken out of it. Behind
+// gate_taper_y, from gate_arm_bottom up, the arm is the space round the
+// narrow top of the wall, following its S-curve: behind the front curve
+// that leaves two bars either side of the wall. In front of gate_taper_y it
+// narrows, in layers, to just the wall's own profile, which runs forward to
+// the front bar and down to gate_bottom, resting on the cut-down wall. Its
+// back stops against the front curve. The outer bars are trimmed
 // to stay inside the unit's sides. Diamond pegs on each outer bar drop into
 // holes in the wall, and the label is cut into the front.
 module gate() {
   difference() {
     union() {
-      translate([0, -gate_clearance - gate_thickness, gate_bottom]) cube([width, gate_thickness, gate_height]);
+      translate([0, -gate_clearance - gate_thickness, gate_bottom]) cube([width, gate_thickness, gate_top - gate_bottom]);
       both_sides() {
         difference() {
-          intersection() {
-            translate([0, gate_arm_end, 0]) rotate([90, 0, 0]) linear_extrude(gate_arm_end + gate_clearance + overlap, convexity = convexity)
-              offset(delta = gate_clearance + gate_thickness) wall_profile();
-            translate([0, -1, gate_arm_bottom]) cube([width / 2, gate_arm_end + 2, gate_top - gate_arm_bottom]);
-          }
+          // Layer k is the wall's profile grown by g on both faces, from y0
+          // back; the wider the layer, the further back it starts. The
+          // narrowest, the wall's own profile, runs to the front bar and down
+          // to gate_bottom; the widest is the bars' full width.
+          for (k = [0 : gate_taper_steps])
+            let(g = (gate_clearance + gate_thickness) * k / gate_taper_steps,
+                y0 = k == 0 ? -gate_clearance - overlap : gate_taper_y - gate_taper_length * (1 - k / gate_taper_steps),
+                z0 = k == 0 ? gate_bottom : gate_arm_bottom)
+              intersection() {
+                translate([0, gate_arm_end, 0]) rotate([90, 0, 0]) linear_extrude(gate_arm_end - y0, convexity = convexity)
+                  wall_layer(-g, wall_thickness + g);
+                translate([0, -1, z0]) cube([width / 2, gate_arm_end + 2, gate_top - z0]);
+              }
           // The side wall, grown by gate_clearance.
           intersection() {
             translate([0, gate_arm_end + 1, 0]) rotate([90, 0, 0]) linear_extrude(gate_arm_end + 2, convexity = convexity)

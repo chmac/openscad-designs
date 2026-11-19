@@ -49,16 +49,21 @@ where the floor is higher.
 
 Each unit has a gate that closes its front, so the closed units are the
 eggs for later and the open one is the eggs for now. Seen from above it's a
-U. Its front is a bar 30 mm tall across the front of the unit, just in
-front of it, from about 32 mm up to just below the top of the walls. The
-gap left between the lip and the bar is too small to get an egg out.
+U. Its front is a bar across the front of the unit, just in front of it,
+from just above the lip's height to just below the top of the walls, so
+the whole front is closed.
 
 An arm runs back along the top of each side, 100 mm from the front: two
 bars, one either side of the narrow top of the wall, following its
-profile. In front of the side wall, above its cut-down part, the arm is
-solid right down to the wall's front curve, 0.3 mm off it. That stops the
-gate going on too far, and ties the two bars together so they grip the
-wall. The
+profile. In front of the side wall the arm is solid, and narrows as it
+comes forward, about 10 mm in front of the full-height wall, to the wall's
+own thickness. That narrow part stands where the wall would be, following
+its profile, straight on to the front bar, and comes down to the lip's
+height: it rests on the cut-down side wall, which stops the gate tipping
+forwards. The solid part's back follows the wall's front curve, 0.3 mm off
+it, which stops the gate going on too far and ties the two bars together
+so they grip the wall. For now the sides run straight to the front bar
+rather than following the rounded front corners. The
 outer bar sits in the step the walls' S-curve makes, so nothing sticks out
 past the unit's sides. Both bars follow the S-curve, which hooks the gate
 on, and two diamond pegs on each outer bar drop into the lattice's holes,
@@ -80,14 +85,15 @@ which loses the middles of letters like O and A.
 Each unit is the unit itself and a gate. Print the gate front face down,
 its arms standing up (`make` exports it that way round), so the label is
 cut into the smooth bottom face and the bars' S-curve is built straight up.
-The pegs' lower edges are the only overhang, 30 degrees from the bed but
-only about 1.5 mm proud of the bar. Print the unit as modelled,
+The arms widen behind the narrow front part in 0.2 mm steps, 60 degrees
+from the bed. The pegs' lower edges are the only steeper overhang, 30
+degrees from the bed but only about 1.5 mm proud of the bar. Print the unit as modelled,
 flat bottom on the bed, with no supports, turned 45
 degrees in the slicer so it lies along the bed's diagonal. The floor is
 solid, from 3 mm thick at the front to about 14 mm at the back (along the
 middle; about 3 mm more at the walls), so the slicer's infill setting
-decides how much plastic it takes. Its rise towards the walls is built in
-0.2 mm steps, about a layer high. The walls' S-curve is never more than
+decides how much plastic it takes. Its top is a smooth slope, which
+prints as faint layer steps; finer layers make them smaller. The walls' S-curve is never more than
 20 degrees off upright, and the notches open onto the bed with sloping
 sides and chamfered mouths, so nothing needs support. Both edges of the
 walls' top have a small chamfer all the way round: along the teeth, down
@@ -128,7 +134,6 @@ make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
 | `front_curve_length` | Front to back, of the curve from the cutaway back up to the full height, mm |
 | `floor_slot_width` | Slot down the middle of the floor, mm; 0 for none |
 | `floor_slot_inset` | From the inside of the front and back walls to the slot's ends, mm |
-| `floor_step` | Height of the steps the floor's rise towards the walls is built in, mm; about a layer height |
 | `tooth_base_length` | Tooth, front to back, at its base, mm |
 | `tooth_top_length` | Tooth, front to back, across its flat top, mm |
 | `tooth_height` | mm |
@@ -144,7 +149,6 @@ make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
 | `hole_floor_gap` | From the floor at the wall up to the lowest diamonds, mm |
 | `hole_top_gap` | From the highest diamonds up to the top of the walls, mm |
 | `hole_end_margin` | Solid wall at each end of the lattice, mm |
-| `gate_height` | mm |
 | `gate_top_gap` | Between the top of the gate and the top of the walls, so the unit above doesn't sit on it, mm |
 | `gate_arm_bottom` | Above the bottom of the unit, where the bars along the walls start; keeps them clear of the eggs, mm |
 | `gate_thickness` | Of the bars either side of the wall, mm |
