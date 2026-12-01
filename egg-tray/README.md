@@ -4,12 +4,13 @@ A stackable egg dispenser, written in [OpenSCAD](https://openscad.org/). Each
 unit is one lane, as long as fits diagonally on the print bed (Bambu Lab X2D
 by default), and holds one day's eggs. Eggs lie on their sides across the
 lane and roll forwards down a gently sloping floor to a lip at the front.
-You load them from the front.
+You load them from the front. There are two versions, compact and bigger
+(see "Versions" below); they stack on each other.
 
 The floor also rises towards the walls all the way round, like a shallow
 dish: across the width that keeps the eggs centred, round the back it
-follows the curve, and at the front it rises gently over the last 33 mm,
-slowing the eggs before they reach the lip.
+follows the curve, and at the front it rises gently over the last 33 mm
+(36 mm in the bigger version), slowing the eggs before they reach the lip.
 
 The walls rise to the full height, stepping inwards 5 mm near the top in a
 gentle S-curve that ends upright again, so the teeth along the top carry
@@ -30,10 +31,45 @@ there's room for the notches. Any unit stacks on any other.
 
 Seen from above, the back end is a semicircle and the front corners are
 well rounded. Rounded ends reach further into the bed's corners than square
-ones, so the unit can be longer. By default it's 72 × 320 × 63 mm (67 mm to
-the tops of the teeth) and holds 6 eggs up to 62 × 46 mm. The top of the
-lane is narrower than an egg is long, so eggs go in from the front, not the
-top.
+ones, so the unit can be longer. The compact version is 72 × 320 × 63 mm
+(67 mm to the tops of the teeth) and holds 6 eggs up to 62 × 46 mm. The top
+of the lane is narrower than an egg is long, so eggs go in from the front,
+not the top.
+
+## Versions
+
+Each version is its own file, so a version you've printed stays exactly as
+it was. Both have the same stacking interface (see "Stacking spec" below),
+so either stacks on the other, and their fronts line up.
+
+| | Compact | Bigger |
+| --- | --- | --- |
+| File | `egg-tray-compact.scad` | `egg-tray-bigger.scad` |
+| Size | 72 × 320 × 63 mm (67 to the teeth's tops) | 77 × 328 × 63 mm (67 to the teeth's tops) |
+| Lane width | 67 mm | 72 mm |
+| Front corners | 30 mm radius | 38 mm radius, almost a semicircle |
+| Walls step in | 5 mm, steepest at 70 degrees | 7.5 mm, steepest at 60 degrees |
+| Eggs | 6 up to 62 × 46 mm, or 7 up to about 44.6 mm across | 6 up to 62 × 46 mm, or 7 up to about 45.9 mm across |
+| Clear of the bed's edge | 3 mm | 0.5 mm |
+| Gate | Yes | None |
+
+The bigger version is for long eggs that stick on the walls:
+
+- **Wider lane**: 5 mm wider, so the ends of long eggs clear the walls. The
+  teeth have to stay where the stacking spec puts them, so the walls step
+  in 7.5 mm near the top instead of 5. The S-curve is sharper, at 60 degrees
+  from horizontal, so it's short enough to stay clear of the ends of the
+  back eggs, which sit highest: the biggest eggs' ends have about 3 mm to
+  spare there.
+- **Longer**: 8 mm longer, so 7 smaller eggs fit more easily. It comes
+  within 0.5 mm of the bed's edges instead of 3 mm, and its front corners are
+  rounder, which lets it reach further into the bed's corners. The wider lane
+  costs about 3.5 mm of that.
+
+Units of the two versions are the same height, so side by side their rows
+line up, but the bigger ones are 5 mm wider. The bigger version has no gate; something
+freestanding on the shelf in front of the stack can close the fronts
+instead.
 
 ## Stacking spec
 
@@ -41,8 +77,9 @@ A standard for stacking: any part that meets it fits any other. A lower
 part has teeth on top; an upper part has notches underneath. They don't
 have to be the same size or shape. Two parts mate (the upper sits on the
 lower and is held in place) if each meets its criteria below and the pair
-meets the pair criteria. All sizes are in mm. This unit meets the standard
-as both a lower and an upper part, so it stacks on itself.
+meets the pair criteria. All sizes are in mm. Both versions of this unit
+meet the standard as both a lower and an upper part, so each stacks on
+itself and on the other.
 
 ### Reference frame
 
@@ -144,11 +181,16 @@ is the underside, 63 below it, with its origin directly below the top one,
 at the middle notch's centre. The centreline runs down the middle of the
 unit, front to back.
 
+The bigger version is the same, except: the rails are flat from
+y = −111.05 to 116.55 before the top curves round the back, and the bottom
+mating plane is 63 below the top one, as in the compact version.
+
 ## Side wall holes
 
 A lattice of diamond-shaped holes runs along the straight part of each side
-wall, all the way up into the narrow top section where the gate's bars sit,
-so the gate can hook into it; the holes also let you get at the eggs. The
+wall, all the way up into the narrow top section where the compact
+version's gate bars sit, so the gate can hook into it; the holes also let
+you get at the eggs. The
 diamonds are 6 mm wide and about 10 mm tall, every edge at 60 degrees so
 they print cleanly, with 2 mm of wall between them, in offset rows that
 nest together. They fill the band from 3 mm above the floor up to 3 mm
@@ -157,7 +199,7 @@ where the floor is higher.
 
 ## Gate
 
-Each unit has a gate that closes its front, so the closed units are the
+The compact version only. Each unit has a gate that closes its front, so the closed units are the
 eggs for later and the open one is the eggs for now. Seen from above it's a
 U. Its front is a bar across the front of the unit, just in front of it,
 from just above the lip's height to just below the top of the walls, so
@@ -192,7 +234,8 @@ which loses the middles of letters like O and A.
 
 ## Printing
 
-Each unit is the unit itself and a gate. Print the gate front face down,
+Each compact unit is the unit itself and a gate; a bigger unit is just
+the unit. Print the gate front face down,
 its arms standing up (`make` exports it that way round), so the label is
 cut into the smooth bottom face and the bars' S-curve is built straight up.
 The arms widen behind the narrow front part in 0.2 mm steps, 60 degrees
@@ -200,11 +243,12 @@ from the bed. The pegs' lower edges are the only steeper overhang, 30
 degrees from the bed but only about 1.5 mm proud of the bar. Print the unit as modelled,
 flat bottom on the bed, with no supports, turned 45
 degrees in the slicer so it lies along the bed's diagonal. The floor is
-solid, from 3 mm thick at the front to about 14 mm at the back (along the
-middle; about 3 mm more at the walls), so the slicer's infill setting
+solid, from 3 mm thick at the front to about 14 mm at the back in the
+compact version, 15 mm in the bigger one (along the middle; about 3 mm more
+at the walls), so the slicer's infill setting
 decides how much plastic it takes. Its top is a smooth slope, which
 prints as faint layer steps; finer layers make them smaller. The walls' S-curve is never more than
-20 degrees off upright, and the notches open onto the bed with sloping
+20 degrees off upright (30 in the bigger version), and the notches open onto the bed with sloping
 sides and chamfered mouths, so nothing needs support. Both edges of the
 walls' top have a small chamfer all the way round: along the teeth, down
 the front curve, along the lip and round the back. It's built in 0.2 mm
@@ -212,20 +256,24 @@ steps, about a layer high.
 
 ## Usage
 
-Open `egg-tray.scad` in OpenSCAD, edit the parameters at the top, F5 to
-preview, F6 to render. Set `part` to `unit` or `gate` to export each part on
-its own for printing. Or from the command line:
+Open `egg-tray-compact.scad` or `egg-tray-bigger.scad` in OpenSCAD, edit
+the parameters at the top, F5 to preview, F6 to render. Set `part` to `unit`
+(or, in the compact version, `gate`) to export each part on its own for
+printing. Or from the command line:
 
 ```sh
-make        # exports stl/egg-tray.stl and stl/egg-tray_gate.stl (needs the openscad CLI)
-make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
+make        # exports stl/egg-tray-compact.stl, stl/egg-tray-compact_gate.stl
+            # and stl/egg-tray-bigger.stl (needs the openscad CLI)
+make dist   # bundles lib/ into dist/ (needs uv)
 ```
 
 ## Parameters
 
+Both versions have the same parameters, except where noted.
+
 | Parameter | Meaning |
 | --- | --- |
-| `part` | Which part to show: `unit`, `gate` (front face down, for printing), or `assembly` (with the gate fitted) |
+| `part` | Which part to show: `unit`, `gate` (compact only; front face down, for printing), or `assembly` (stacked; with the gate fitted in the compact version) |
 | `egg_length` | Longest egg to fit, tip to tip, mm |
 | `egg_diameter` | Fattest egg to fit, across its widest part, mm |
 | `length` | Front to back, mm; 0 makes it as long as fits diagonally on the bed |
@@ -233,9 +281,9 @@ make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
 | `slope_angle` | How steeply the floor falls towards the front, degrees |
 | `cross_slope_angle` | How steeply the floor rises towards the walls all the way round, over half the lane's width; keeps eggs centred and slows them at the front, degrees |
 | `front_corner_radius` | Rounds the front corners, seen from above, mm; rounder lets the unit be longer |
-| `headroom` | Between the top of an egg rolled up onto the front lip and the floor of the unit above, mm |
+| `headroom` | Between the floor of the unit above and the top of an egg rolled up onto the front lip (and, in the bigger version, an egg at the back of the lane), mm |
 | `wall_thickness` | mm |
-| `wall_lean` | How far the walls step inwards near the top, in an S-curve that ends upright, mm |
+| `wall_lean` | Compact only: how far the walls step inwards near the top, in an S-curve that ends upright, mm |
 | `wall_lean_angle` | The walls' slope at the steepest part of the S-curve, degrees from horizontal; lower makes the curve shorter and sharper |
 | `wall_top_straight` | Upright wall above the S-curve, under the teeth, mm |
 | `floor_thickness` | At the front, where the floor is thinnest, mm |
@@ -249,6 +297,8 @@ make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
 | `tooth_height` | mm |
 | `tooth_gap` | Flat wall top between teeth, at their bases, mm |
 | `tooth_end_margin` | Flat wall top before the first tooth and after the last, mm |
+| `rail_spacing` | Bigger only: between the centres of the two rows of teeth; the walls step inwards near the top, in an S-curve that ends upright, as far as it takes to put them here, mm |
+| `stack_origin_y` | Bigger only: from the front of the unit to the middle tooth; 0 centres the teeth along the wall; 173.05 matches the compact version, so their fronts line up in a stack, mm |
 | `tooth_clearance` | Gap between a tooth and its notch at the sides and over the top, so units seat easily; at the ends the gap is less, 0.1 mm at the base with the defaults, mm |
 | `notch_chamfer` | 45 degree chamfer along both long sides of each notch's mouth, to guide the teeth in, mm |
 | `top_chamfer` | Chamfers both edges of the walls' top all the way round, mm |
@@ -259,19 +309,19 @@ make dist   # bundles lib/ into dist/egg-tray.scad (needs uv)
 | `hole_floor_gap` | From the floor at the wall up to the lowest diamonds, mm |
 | `hole_top_gap` | From the highest diamonds up to the top of the walls, mm |
 | `hole_end_margin` | Solid wall at each end of the lattice, mm |
-| `gate_top_gap` | Between the top of the gate and the top of the walls, so the unit above doesn't sit on it, mm |
-| `gate_arm_bottom` | Above the bottom of the unit, where the bars along the walls start; keeps them clear of the eggs, mm |
-| `gate_thickness` | Of the bars either side of the wall, mm |
-| `gate_arm_end` | From the front of the unit to the back ends of the gate's arms, mm |
-| `gate_clearance` | Between the gate and the unit, mm |
-| `gate_pegs` | Diamond pegs on each outer bar, each dropping into a hole in the wall |
-| `gate_peg_clearance` | All round between a peg and its hole, so it seats easily, mm |
-| `gate_peg_depth` | How far a peg reaches into the wall from its outside face; at most `wall_thickness`, mm |
-| `gate_peg_chamfer` | 45 degree chamfer round each peg's tip, so it slides over the wall and into its hole, mm |
-| `gate_label` | Text cut into the gate's front face; `""` for none |
-| `gate_label_size` | Height of the label's capitals, mm |
-| `gate_label_depth` | How deep the label is cut; `gate_thickness` cuts right through, mm |
-| `gate_label_font` | Font for the label |
+| `gate_top_gap` | Compact only: between the top of the gate and the top of the walls, so the unit above doesn't sit on it, mm |
+| `gate_arm_bottom` | Compact only: above the bottom of the unit, where the bars along the walls start; keeps them clear of the eggs, mm |
+| `gate_thickness` | Compact only: of the bars either side of the wall, mm |
+| `gate_arm_end` | Compact only: from the front of the unit to the back ends of the gate's arms, mm |
+| `gate_clearance` | Compact only: between the gate and the unit, mm |
+| `gate_pegs` | Compact only: diamond pegs on each outer bar, each dropping into a hole in the wall |
+| `gate_peg_clearance` | Compact only: all round between a peg and its hole, so it seats easily, mm |
+| `gate_peg_depth` | Compact only: how far a peg reaches into the wall from its outside face; at most `wall_thickness`, mm |
+| `gate_peg_chamfer` | Compact only: 45 degree chamfer round each peg's tip, so it slides over the wall and into its hole, mm |
+| `gate_label` | Compact only: text cut into the gate's front face; `""` for none |
+| `gate_label_size` | Compact only: height of the label's capitals, mm |
+| `gate_label_depth` | Compact only: how deep the label is cut; `gate_thickness` cuts right through, mm |
+| `gate_label_font` | Compact only: font for the label |
 | `bed_size`, `bed_height` | Printer's build volume, mm (X2D: 256 × 256 × 260) |
 | `bed_margin` | Kept clear round the part on the bed, mm |
 | `preview_stack` | Units shown stacked in the assembly, to check the fit |
