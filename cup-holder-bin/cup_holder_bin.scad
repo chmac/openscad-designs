@@ -24,7 +24,10 @@
 // it all round to hide the seam, and a skirt under it drops inside the wall
 // to hold it on. Inside the skirt a cone funnels down to the
 // hole. Chamfers on the inside of the bin's rim and the outside of the
-// skirt's bottom edge guide the lid on.
+// skirt's bottom edge guide the lid on. Upright ribs round the outside of the
+// skirt reach rib_interference past the inside of the bin's wall, so the lid
+// has to be pushed on and is held firmly, without rattling. The ribs grow out
+// of the skirt over the bottom part of it, so they ease the lid in.
 //
 // Printing: the bin as modelled, bottom on the bed. The flare and the funnel
 // are no shallower than 40 degrees, so nothing needs support. The edges on
@@ -78,6 +81,10 @@ skirt_clearance = 0.2;      // mm, gap between the skirt and the inside of the b
 skirt_chamfer = 1;          // mm, 45 degree chamfer round the outside of the skirt's bottom edge, guides the lid on
 hole_diameter = 45;         // mm, the hole at the bottom of the funnel
 funnel_angle = 45;          // degrees from horizontal, the slope of the funnel
+rib_count = 6;              // upright ribs round the outside of the skirt, which grip the inside of the bin's wall; 0 for none
+rib_interference = 0.5;     // mm, how far the ribs reach past the inside of the bin's wall; the ribs and the wall give by this much
+rib_radius = 1;             // mm, the ribs are rounded, this radius
+rib_taper = 0.5;            // fraction of the skirt's height, from its bottom, over which the ribs grow to full size
 
 // ============================================================
 // Parameters end here. Nothing below this line is meant to be edited.
@@ -153,6 +160,8 @@ assert(rim_chamfer >= 0 && rim_chamfer < wall_thickness, "rim_chamfer must be le
 assert(skirt_chamfer >= 0 && skirt_chamfer < lid_wall_thickness && skirt_chamfer < skirt_height, "skirt_chamfer must be less than lid_wall_thickness and skirt_height");
 assert(lid_edge_chamfer >= 0 && lid_edge_chamfer < lid_thickness, "lid_edge_chamfer must be less than lid_thickness");
 assert(hole_r < skirt_inner_r - lid_wall_thickness, "hole_diameter is too big for the lid");
+assert(rib_radius > skirt_clearance + rib_interference, "rib_radius must be more than skirt_clearance + rib_interference, so the ribs join the skirt");
+assert(rib_taper * skirt_height > skirt_chamfer && rib_taper <= 1, "rib_taper must reach above skirt_chamfer and be no more than 1");
 
 // Half of the bin's outside, as (r, z), for rotate_extrude, with both bends
 // of the flare rounded.
@@ -245,6 +254,25 @@ module lid() {
         [skirt_outer_r, -lid_thickness + overlap],
         [skirt_inner_r, -lid_thickness + overlap],
     ]);
+    // Ribs round the outside of the skirt. They start flush with the skirt
+    // at the top of its chamfer and grow to full size rib_taper of the way
+    // up, then carry on up to the lip.
+    rib_outer_r = upper_r - wall_thickness + rib_interference;
+    if (rib_count > 0)
+        intersection() {
+            for (i = [0 : rib_count - 1])
+                rotate(i * 360 / rib_count)
+                    translate([rib_outer_r - rib_radius, 0, skirt_bottom])
+                        cylinder(r = rib_radius, h = skirt_height, $fn = 24);
+            rotate_extrude() polygon([
+                [0, skirt_bottom],
+                [skirt_outer_r - skirt_chamfer, skirt_bottom],
+                [skirt_outer_r, skirt_bottom + skirt_chamfer],
+                [rib_outer_r, skirt_bottom + rib_taper * skirt_height],
+                [rib_outer_r, -lid_thickness + overlap],
+                [0, -lid_thickness + overlap],
+            ]);
+        }
     // Funnel, from the inside of the skirt at the top face down to the
     // hole. Its slope is lid_wall_thickness thick, measured square to it.
     rotate_extrude() polygon([
@@ -281,7 +309,7 @@ if (part == "bin") {
     rotate([180, 0, 0]) lid();
 } else if (part == "test") {
     test_ring();
-} else {
+} else if (part == "assembly") {
     bin();
     translate([0, 0, bin_height + lid_thickness]) lid();
 }

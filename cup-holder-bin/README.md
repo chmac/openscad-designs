@@ -4,7 +4,9 @@ A small round bin for a car cup holder (sized for a 2019 VW Caddy). The lower
 section drops into the cup holder and sits snugly on its taper; above the rim
 the wall flares out to a taller, wider upper section. A lid with a funnel down
 to a hole sits on top: drop things in through the hole, lift the lid off to
-empty it. The lid's lip stands out a little past the wall to hide the seam.
+empty it. The lid's lip stands out a little past the wall to hide the seam,
+and ribs round its skirt grip the inside of the bin's wall, so it pushes on
+firmly and doesn't rattle.
 
 The bin prints upright, bottom on the bed; the lid prints upside down, top face
 on the bed. Neither needs supports. PETG or ASA will cope with a hot car better
@@ -25,6 +27,21 @@ To check the fit before printing the whole bin, print `part = "test"`: the
 lower section alone, up to the rim, with a thin wall and no floor. It takes a
 fraction of the time and filament.
 
+## Replacement parts
+
+The first bin and lid were printed before the lid had ribs, so that lid slides
+about. Two extra files make parts that fit those first ones:
+
+- `replacement_lid.scad`: a lid with ribs, for the first bin.
+- `replacement_bin.scad`: a bin with ribs inside its top edge, for the first
+  lid. Don't use it with a lid that has ribs. Its lower section is 2 mm
+  bigger across than the first bin's, which was a little loose in the cup
+  holder; the upper section is the same size, so the first lid fits.
+
+Both use `cup_holder_bin.scad`, with the sizes the first parts were printed
+with set in the file, so later changes to `cup_holder_bin.scad` don't change
+them. They have no parameters to edit.
+
 ## Usage
 
 Open `cup_holder_bin.scad` in OpenSCAD, edit the parameters at the top, F5 to
@@ -32,7 +49,7 @@ preview, F6 to render. Set `part` to `bin`, `lid`, `test` or `assembly`. Or
 from the command line:
 
 ```sh
-make        # exports stl/cup_holder_bin_{bin,lid,test}.stl (needs the openscad CLI)
+make        # exports stl/cup_holder_bin_{bin,lid,test}.stl and stl/replacement_{bin,lid}.stl (needs the openscad CLI)
 make dist   # bundles lib/ into dist/cup_holder_bin.scad (needs uv)
 ```
 
@@ -72,3 +89,7 @@ make dist   # bundles lib/ into dist/cup_holder_bin.scad (needs uv)
 | `skirt_chamfer` | mm, 45 degree chamfer round the outside of the skirt's bottom edge, guides the lid on |
 | `hole_diameter` | mm, the hole at the bottom of the funnel |
 | `funnel_angle` | degrees from horizontal, the slope of the funnel; 40 or more |
+| `rib_count` | Upright ribs round the outside of the lid's skirt, which grip the inside of the bin's wall; 0 for none |
+| `rib_interference` | mm, how far the ribs reach past the inside of the bin's wall |
+| `rib_radius` | mm, radius of the rounded ribs |
+| `rib_taper` | Fraction of the skirt's height, from its bottom, over which the ribs grow to full size |
