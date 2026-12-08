@@ -52,6 +52,7 @@ so either stacks on the other, and their fronts line up.
 | Eggs | 6 up to 62 × 46 mm, or 7 up to about 44.6 mm across | 6 up to 62 × 46 mm, or 7 up to about 45.9 mm across |
 | Clear of the bed's edge | 3 mm | 0.5 mm |
 | Gate | Yes | None |
+| Bottom edge | Square | 0.8 mm chamfer, and a 3 mm flat cut across the back |
 
 The bigger version is for long eggs that stick on the walls:
 
@@ -65,6 +66,14 @@ The bigger version is for long eggs that stick on the walls:
   within 0.5 mm of the bed's edges instead of 3 mm, and its front corners are
   rounder, which lets it reach further into the bed's corners. The wider lane
   costs about 3.5 mm of that.
+- **Bottom chamfer**: a 0.8 mm chamfer round the outside of the bottom edge.
+  The first layer is squashed onto the bed and spreads a little; without the
+  chamfer it sticks out past the walls and can peel off in strings.
+- **Back cut**: a flat 45 degree cut across the bottom of the back, 3 mm
+  high and deep, about 30 mm wide. It's there to tell these units apart
+  from the first nine bigger ones printed, which have neither the cut nor
+  the bottom chamfer. Set `bottom_chamfer` and `back_cut` to 0 to print
+  more like those.
 
 Units of the two versions are the same height, so side by side their rows
 line up, but the bigger ones are 5 mm wider. The bigger version has no gate; something
@@ -171,7 +180,8 @@ Nothing else rises above z = 0.
 
 As an upper part: its underside is flat at z = 0 all over, apart from the
 notches and the floor slot (15 wide, on the centreline, clear of the
-rails). A notch at every position on each rail, exactly the nominal notch,
+rails). In the bigger version, the outside edge of the underside is also
+chamfered, clear of the rails. A notch at every position on each rail, exactly the nominal notch,
 with the full 1.5 mouth chamfer. Between notches the underside meets the
 rails over 13.8 at a time.
 
@@ -252,7 +262,10 @@ prints as faint layer steps; finer layers make them smaller. The walls' S-curve 
 sides and chamfered mouths, so nothing needs support. Both edges of the
 walls' top have a small chamfer all the way round: along the teeth, down
 the front curve, along the lip and round the back. It's built in 0.2 mm
-steps, about a layer high.
+steps, about a layer high. In the bigger version the outside of the bottom
+edge has a 0.8 mm chamfer too, and the back a 3 mm flat cut, both at 45
+degrees, so they print without support. If the bottom edge still peels,
+try the slicer's elephant foot compensation (about 0.15 mm).
 
 ## Usage
 
@@ -303,6 +316,8 @@ Both versions have the same parameters, except where noted.
 | `notch_chamfer` | 45 degree chamfer along both long sides of each notch's mouth, to guide the teeth in, mm |
 | `top_chamfer` | Chamfers both edges of the walls' top all the way round, mm |
 | `chamfer_step` | Height of the steps the top chamfer is built in, mm; about a layer height |
+| `bottom_chamfer` | Bigger only: 45 degree chamfer round the outside of the bottom edge, so the first layer doesn't stick out past the walls and peel, mm; 0 for none |
+| `back_cut` | Bigger only: a flat 45 degree cut across the bottom of the back, this high and deep; marks these units apart from the first ones printed, without it, mm; 0 for none |
 | `hole_width` | Across each diamond hole in the side walls, mm |
 | `hole_angle` | Slope of the diamonds' edges, degrees from horizontal |
 | `hole_strut` | Wall left between diamonds, square to their edges, mm |

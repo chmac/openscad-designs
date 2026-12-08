@@ -1,8 +1,9 @@
 // Stackable egg dispenser, bigger version: one lane, as long as fits
 // diagonally on the print bed. Compared with the compact version
 // (egg-tray-compact.scad) the lane is 5 mm wider and the unit is longer;
-// the walls step in further near the top so the teeth stay where they are. The stacking interface is the same, so
-// it stacks with the compact version either way up. It has no gate.
+// the walls step in further near the top so the teeth stay where they are.
+// The stacking interface is the same, so it stacks with the compact version
+// either way up. It has no gate.
 // Eggs lie on their sides across the lane and roll forwards down the
 // sloping floor to a lip at the front. The walls rise to the full height,
 // stepping inwards a little near the top in a gentle S-curve that ends
@@ -29,7 +30,10 @@
 // in the slicer to lie along the bed's diagonal. Nothing needs support: the
 // walls' S-curve is never shallower than wall_lean_angle, and the notches
 // open onto the bed with sloping sides and chamfered mouths. Both edges of
-// the walls' top are chamfered all the way round.
+// the walls' top are chamfered all the way round, and so is the outside of
+// the bottom edge, so the first layer, squashed onto the bed, doesn't stick
+// out past the walls. A bigger flat cut across the bottom of the back marks
+// the units apart from the first ones printed, which had neither.
 
 // --- Part ---
 part = "assembly";          // [unit, assembly] which part to show; assembly shows preview_stack units stacked; export unit for printing
@@ -71,6 +75,8 @@ notch_chamfer = 1.5;        // mm, 45 degree chamfer along both long sides of ea
 // --- Finish ---
 top_chamfer = 0.6;          // mm, chamfers both edges of the walls' top all the way round: along the teeth, down the front curve and round the front lip
 chamfer_step = 0.2;         // mm, the top chamfer is built in steps this size; about a layer height
+bottom_chamfer = 0.8;       // mm, 45 degree chamfer round the outside of the bottom edge, so the first layer doesn't stick out past the walls and peel; 0 for none
+back_cut = 3;               // mm, a flat 45 degree cut across the bottom of the back, this high and deep; marks these units apart from the first ones printed, without it; 0 for none
 
 // --- Side wall holes (a lattice of diamonds along the straight part of each side wall, all the way up) ---
 hole_width = 6;             // mm, across each diamond
@@ -243,6 +249,8 @@ assert(tooth_top_length > 0 && tooth_top_length < tooth_base_length, "tooth_top_
 assert(tooth_x - notch_width / 2 - notch_chamfer >= wall_thickness,
        "the notches' chamfered mouths cut into the walls of the unit above: widen the lane or reduce notch_chamfer");
 assert(top_chamfer >= 0 && top_chamfer < wall_thickness / 2, "top_chamfer must be less than half wall_thickness");
+assert(bottom_chamfer >= 0 && bottom_chamfer < wall_thickness, "bottom_chamfer must be less than wall_thickness");
+assert(back_cut >= 0 && back_cut < back_radius / 2, "back_cut must be less than a quarter of the width");
 assert(floor_over_notch >= notch_depth + 1, "the floor is too thin over the front notches: reduce tooth_height or move the teeth back");
 assert(hole_angle >= 45 && hole_angle < 90, "hole_angle must be at least 45 degrees, or the holes' tops overhang too far to print");
 assert(len(hole_centres) > 0, "there's no room for any diamond holes: reduce hole_width or the gaps");
@@ -426,6 +434,21 @@ module unit() {
         for (y = [wall_thickness + floor_slot_inset + floor_slot_width / 2,
                   unit_length - wall_thickness - floor_slot_inset - floor_slot_width / 2])
           translate([width / 2, y]) circle(d = floor_slot_width);
+    // The bottom chamfer: everything outside a slope from the outline, shrunk
+    // by bottom_chamfer, on the bed up to the full outline bottom_chamfer
+    // higher. The outline is convex, so the hull gives an even slope.
+    if (bottom_chamfer > 0) difference() {
+      translate([0, 0, -1]) linear_extrude(bottom_chamfer + 1) plan(1);
+      hull() {
+        translate([0, 0, -1]) linear_extrude(1) plan(-bottom_chamfer);
+        translate([0, 0, bottom_chamfer]) linear_extrude(1) plan(overlap);
+      }
+    }
+    // The back cut: everything below a 45 degree line from back_cut in from
+    // the back, on the bed, to back_cut up the back.
+    if (back_cut > 0)
+      translate([-1, 0, 0]) extrude_along_x(width + 2)
+        polygon([[unit_length - back_cut - 1, -1], [unit_length + 1, -1], [unit_length + 1, back_cut + 1]]);
   }
 }
 
